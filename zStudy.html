@@ -3111,7 +3111,7 @@
         }
         // 4. Regex-extract individual objects
         const items = [];
-        for (const m of s.matchAll(/\{\s*"question"[\s\S]*?"correct"[\s\S]*?\}/g)) {
+        for (const m of s.matchAll(/\{\s*"question"[\s\S]*?\}(?=\s*,?\s*(?:\{|\]|$))/g)) {
             try { items.push(JSON.parse(m[0])); } catch {}
         }
         return items.length ? items : null;
@@ -3237,7 +3237,7 @@ SOURCE RULES:${multiDocRules}
 
 4. OPTIONS FORMAT RULES:
    - Never use "All of the above", "None of the above", "Both A and B" or similar.
-   - Spread the correct answer evenly over positions 0, 1, 2, 3 across the whole set; never the same position more than twice in a row.
+   - Do not worry about option order or letters: the app shuffles the options itself.
    - Negative stems ("which is NOT ...") at most 1 in 5 questions, with NOT in capitals.
 
 5. COVERAGE:
@@ -3250,14 +3250,17 @@ SOURCE RULES:${multiDocRules}
    - Do NOT leak the answer in the stem.
 
 ═══ OUTPUT FORMAT ═══
-- Exactly 4 options per question, each starting with its letter: "A. ...", "B. ...", "C. ...", "D. ..."
-- "correct": 0-based index (0=A, 1=B, 2=C, 3=D)
-- "explanation": in ${langName}, under about 80 words: (a) the fact from the text that proves the correct answer (quote a short phrase if useful), then (b) one short clause for each wrong option explaining why it fails.
+Do NOT write option letters or choose positions. For each question output these fields IN THIS ORDER:
+- "question": the stem.
+- "evidence": a short phrase (max 25 words) copied word-for-word from the SOURCE TEXT that proves the answer. If you cannot find such a phrase, do not write that question.
+- "correct_answer": the one correct option text, fully consistent with the evidence. No letter prefix.
+- "wrong_answers": an array of exactly 3 wrong option texts, no letter prefix. Each one must contradict the evidence.
+- "explanation": in ${langName}, under about 70 words: why correct_answer is right (based on the evidence), then one short clause per wrong answer. It must never describe a wrong answer as right.
 - Output ONLY a raw JSON array. No markdown, no code fences, no text before or after.
 - Valid JSON: escape any double quote inside a string with a backslash, no raw line breaks inside strings, no trailing commas.
 - If you run out of space, close the array with ] after the last COMPLETE object.
 
-[{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"..."}]
+[{"question":"...","evidence":"...","correct_answer":"...","wrong_answers":["...","...","..."],"explanation":"..."}]
 
 SOURCE TEXT (between the markers):
 <<<BEGIN TEXT>>>
@@ -3282,9 +3285,51 @@ ${text}
         const ar = currentLang === 'ar';
         return files.map((f, i) => `=== ${ar ? 'الملزمة' : 'DOCUMENT'} ${i + 1}: ${f.name.replace(/\.pdf$/i, '')} ===\n${f.text}\n=== ${ar ? 'نهاية الملزمة' : 'END OF DOCUMENT'} ${i + 1} ===`).join('\n\n');
     }
+    const _stripLetter = o => String(o == null ? '' : o).replace(/^\s*(?:[A-Ea-e]|[أبجدهـ])\s*[\.\)\-:]\s+/, '').trim();
+
+    // Builds the final options in CODE: the model never picks the answer position, so the key can't be mis-indexed
+    function _normalizeMCQ(items) {
+        const L = ['A','B','C','D'];
+        const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const list = (items || []).filter(q => q && q.question);
+        let slots = [];
+        const nextPos = () => { if (!slots.length) slots = shuf([0,1,2,3]); return slots.pop(); };
+        const out = [];
+        for (const q of list) {
+            if (q.correct_answer != null && Array.isArray(q.wrong_answers)) {
+                const right = _stripLetter(q.correct_answer);
+                const seen = new Set([right.toLowerCase()]);
+                const wrongs = [];
+                for (const w of q.wrong_answers) { const t = _stripLetter(w); const k = t.toLowerCase(); if (t && !seen.has(k)) { seen.add(k); wrongs.push(t); } }
+                if (!right || wrongs.length < 3) continue;
+                const opts = shuf(wrongs.slice(0, 3));
+                const pos = nextPos();
+                opts.splice(pos, 0, right);
+                out.push({ question: String(q.question).trim(), options: opts.map((t, i) => L[i] + '. ' + t), correct: pos, explanation: q.explanation || '', evidence: q.evidence || '' });
+            } else if (Array.isArray(q.options) && q.options.length >= 2 && !isNaN(Number(q.correct))) {
+                out.push(q);   // old format — kept as is
+            }
+        }
+        return out;
+    }
+
+    // No extra API request: only a free local check that the quoted evidence really exists in the source
+    const _wordsOf = t => String(t || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
+    function _verifyMCQ(items, sourceText) {
+        if (!items.length) return items;
+        const srcWords = new Set(_wordsOf(sourceText));
+        const grounded = items.filter(q => {
+            if (!q.evidence) return true;
+            const w = _wordsOf(q.evidence);
+            return !w.length || w.filter(x => srcWords.has(x)).length / w.length >= 0.8;
+        });
+        return grounded.length ? grounded : items;
+    }
+
     async function mcqForChunk(chunkText, count, lang, diff, files) {
         const raw = await nvidiaChat(buildMCQP(chunkText, count, lang, diff, files), MCQ_SYSTEM, TOKENS_MAX, 0.2);
-        return extractMCQJson(raw) || [];
+        const norm = _normalizeMCQ(extractMCQJson(raw) || []);
+        return _verifyMCQ(norm, chunkText);
     }
 
     // ── MCQ LOADING SCREEN ────────────────────────────────────────────────
@@ -5756,7 +5801,7 @@ Options:
 ${q.options.map((o,i)=>L[i]+') '+optText(o)).join('\n')}
 Correct answer: ${L[q.correct]}) ${optText(q.options[q.correct])}${wrongPick?`\nThe student chose: ${L[userSel]}) ${optText(q.options[userSel])}`:''}${q.explanation?`\nReference note (from the source text): ${q.explanation}`:''}
 
-Write 3–4 short sentences: (1) why the correct answer is right, (2) ${wrongPick?'why the chosen option is wrong and what likely caused the confusion':'what separates it from the closest wrong option'}, (3) one memory tip only if it genuinely helps. Do not add facts beyond the question and the reference note. Plain text, no markdown, no headings.`;
+Write 3–4 short sentences: (1) why the correct answer is right, (2) ${wrongPick?'why the chosen option is wrong and what likely caused the confusion':'what separates it from the closest wrong option'}, (3) one memory tip only if it genuinely helps. The answer key above was checked against the source text: never say a different option is correct and never claim the question is wrong. Do not add facts beyond the question and the reference note. Plain text, no markdown, no headings.`;
         const expSys = `You are a concise, accurate university tutor. Reply in ${lnm}. Plain text only.`;
         expDiv.style.display = 'block';
         expDiv.textContent = t('generating');
