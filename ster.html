@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ركّز</title>
+<meta name="claude:search" content="مؤقت دراسة بأسلوب بومودورو بتصميم مينيمال أبيض وأسود وحواف حادة. تختار مدة الدراسة والاستراحة، ويعطيك عبارات تشجيع أثناء الجلسة، ورتبة تترقى فيها، وسلسلة أيام متتالية وهدف يومي. يشبه تطبيقات Focus Timer وPomodoro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-t="l"]){--bg:#000;--fg:#fff;color-scheme:dark}}
+:root[data-t="d"]{--bg:#000;--fg:#fff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;border-radius:0}
+html{height:100%}
+body{min-height:100%;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;display:flex;justify-content:center;padding:22px 18px 48px}
+main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:22px}
+button,input{font:inherit;color:inherit;background:transparent;border:2px solid var(--fg);cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--fg);padding-bottom:12px}
+.logo{font-family:"Reem Kufi",sans-serif;font-size:40px;font-weight:700;line-height:1}
+.tag{font-size:12px;letter-spacing:.5px;margin-top:6px}
+.sq{width:42px;height:42px;font-size:18px}
+.sq:active,.chip:active,.btn:active{background:var(--fg);color:var(--bg)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.chip{padding:11px 4px;font-size:13px;margin-inline-start:-2px;font-weight:500}
+.chip:first-child{margin-inline-start:0}
+.chip.on{background:var(--fg);color:var(--bg)}
+.custom{display:none;align-items:center;gap:10px;font-size:13px}
+.custom.show{display:flex}
+.custom input{width:84px;padding:8px;text-align:center;cursor:text}
+.task{width:100%;border:0;border-bottom:2px solid var(--fg);padding:12px 0;font-size:17px;cursor:text}
+.task::placeholder{color:var(--fg)}
+.task:focus,.custom input:focus{outline:none;background:var(--fg);color:var(--bg)}
+.stage{position:relative;aspect-ratio:1/1;width:100%}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track{stroke:var(--fg);stroke-width:.6;fill:none}
+.prog{stroke:var(--fg);stroke-width:3.2;fill:none;stroke-dasharray:100;transition:stroke-dashoffset .3s linear}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.lab{font-size:13px;font-weight:700;letter-spacing:2px;border:2px solid var(--fg);padding:3px 12px}
+body[data-m="b"] .lab{background:var(--fg);color:var(--bg)}
+.time{font-family:"Reem Kufi",sans-serif;font-weight:700;font-size:clamp(70px,22vw,104px);line-height:1;direction:ltr;font-variant-numeric:tabular-nums}
+.say{font-size:15px;line-height:1.7;min-height:52px;max-width:300px}
+.ctrl{display:grid;grid-template-columns:56px 1fr 56px;gap:0}
+.btn{height:60px;font-size:20px;font-weight:700;margin-inline-start:-2px}
+.btn:first-child{margin-inline-start:0}
+.go{background:var(--fg);color:var(--bg);font-size:18px;letter-spacing:1px}
+.go:active{background:var(--bg);color:var(--fg)}
+.box{border:2px solid var(--fg);padding:16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.k{font-size:12px;letter-spacing:1px}
+.rank{font-family:"Reem Kufi",sans-serif;font-size:30px;font-weight:700}
+.bar{height:14px;border:2px solid var(--fg);margin-top:10px;position:relative}
+.bar i{position:absolute;inset:0 0 0 auto;background:var(--fg);width:0;transition:width .5s}
+.nxt{font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:0}
+.cell{padding:14px 10px;border:2px solid var(--fg);margin-inline-start:-2px;margin-top:-2px}
+.cell b{display:block;font-family:"Reem Kufi",sans-serif;font-size:32px;line-height:1.1}
+.cell span{font-size:12px}
+.goal{display:flex;gap:6px;margin-top:10px}
+.goal i,.wk i{flex:1;height:22px;border:2px solid var(--fg)}
+.goal i.on,.wk i.on{background:var(--fg)}
+.wk{display:flex;gap:6px;margin-top:10px}
+.wk i{height:30px}
+.ov{position:fixed;inset:0;background:var(--fg);color:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;z-index:9}
+.ov.show{display:flex}
+.ov h2{font-family:"Reem Kufi",sans-serif;font-size:clamp(44px,14vw,72px);line-height:1.1}
+.ov p{font-size:18px;line-height:1.8;max-width:320px}
+.ov button{border-color:var(--bg);padding:14px 36px;font-size:17px;font-weight:700}
+.ov button:active{background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body data-m="f">
+<main>
+  <header>
+    <div><div class="logo">ركّز</div><div class="tag">جلسة وراها جلسة. وتخلص.</div></div>
+    <button class="sq" id="theme" aria-label="عكس الألوان">◐</button>
+  </header>
+
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="25" data-b="5">٢٥ / ٥</button>
+    <button class="chip" data-f="45" data-b="15">٤٥ / ١٥</button>
+    <button class="chip" data-f="50" data-b="10">٥٠ / ١٠</button>
+    <button class="chip" data-f="0" data-b="0">مخصص</button>
+  </div>
+  <div class="custom" id="custom"><span>دقائق الدراسة</span><input id="cmin" type="number" min="5" max="180" value="60"><span id="cb"></span></div>
+  <input class="task" id="task" placeholder="شنو تدرس هالجلسة؟" maxlength="60">
+
+  <div class="stage">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect class="track" x="2" y="2" width="96" height="96"/><rect class="prog" id="prog" x="2" y="2" width="96" height="96" pathLength="100" stroke-dashoffset="0"/></svg>
+    <div class="mid"><div class="lab" id="lab">دراسة</div><div class="time" id="time">25:00</div><div class="say" id="say"></div></div>
+  </div>
+
+  <div class="ctrl">
+    <button class="btn" id="reset" aria-label="إعادة">↺</button>
+    <button class="btn go" id="go">ابدأ</button>
+    <button class="btn" id="skip" aria-label="تخطي">»</button>
+  </div>
+
+  <div class="box">
+    <div class="row"><span class="k">الرتبة</span><span class="k" id="tot"></span></div>
+    <div class="rank" id="rank"></div>
+    <div class="bar"><i id="rbar"></i></div>
+    <div class="nxt" id="nxt"></div>
+  </div>
+
+  <div>
+    <div class="grid">
+      <div class="cell"><b id="s1">0</b><span>جلسات اليوم</span></div>
+      <div class="cell"><b id="s2">0</b><span>دقيقة اليوم</span></div>
+      <div class="cell"><b id="s3">0</b><span>أيام متتالية</span></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="row"><span class="k">هدف اليوم</span><span class="k" id="gt"></span></div>
+    <div class="goal" id="goal"></div>
+    <div class="row" style="margin-top:18px"><span class="k">آخر ٧ أيام</span></div>
+    <div class="wk" id="wk"></div>
+  </div>
+</main>
+
+<div class="ov" id="ov"><h2 id="oh"></h2><p id="op"></p><button id="ok">كمّل</button></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var GOAL=6;
+var RANKS=[[0,"مبتدئ"],[5,"ملتزم"],[15,"مثابر"],[40,"محارب"],[100,"أسطورة"]];
+var QS=["ابدأ بخمس دقائق بس. الباقي يجي لحاله.","التركيز عضلة. وكل جلسة تمرين.","ما تنتظر المزاج. المزاج يجي بعد ما تبدي.","جلسة وحدة منجزة أحسن من خطة مثالية.","الجوال بعيد. الكتاب كدامك. هذا كل شي.","اللي يتعب اليوم يرتاح باجر.","ماكو شي اسمه ما أكدر. اكو شي اسمه ما بديت."];
+var MS=[[.25,"ربع الطريق. استمر."],[.5,"نص الجلسة. اللي بعده أسهل."],[.75,"باقي القليل. لا توقف هسه."],[.92,"دقايق وتخلص. اضغط."]];
+var BQ=["استراحة تستاهلها. اشرب مي وتحرك.","بعّد عيونك عن الشاشة شوي.","نفس عميق. الجلسة الجاية أسهل."];
+var DONE=["","أول جلسة. أصعب خطوة خلصت.","ثنتين. الإيقاع بدا.","ثلاث جلسات. هسه صرت جدي.","أربع. أغلب الناس وقفت قبلك.","خمس. باقي وحدة وتكسر الهدف.","هدف اليوم كله. مو صدفة."];
+var cfg={f:25,b:5},mode="f",left=1500,total=1500,running=false,endAt=0,tk=null,ac=null,shown={};
+function dk(d){var z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)}
+function today(){return dk(new Date())}
+function ld(){try{var d=JSON.parse(localStorage.getItem("zk_v2")||"null");if(d)return d}catch(e){}return{h:{},life:0,streak:0,last:""}}
+function sv(){try{localStorage.setItem("zk_v2",JSON.stringify(S))}catch(e){}}
+var S=ld();
+function pad(n){return n<10?"0"+n:""+n}
+function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
+function say(t){$("#say").textContent=t}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function todayRec(){return S.h[today()]||{s:0,m:0}}
+function rankIdx(){var r=0;for(var i=0;i<RANKS.length;i++)if(S.life>=RANKS[i][0])r=i;return r}
+function render(){
+  $("#time").textContent=fmt(left);
+  $("#prog").style.strokeDashoffset=100*(1-(total-left)/total);
+  $("#lab").textContent=mode==="f"?"دراسة":"استراحة";
+  $("#go").textContent=running?"إيقاف":(left<total?"كمّل":"ابدأ");
+  document.body.dataset.m=mode;
+  document.title=(running?fmt(left)+" | ":"")+"ركّز";
+  var t=todayRec(),i=rankIdx(),n=RANKS[i+1];
+  $("#s1").textContent=t.s;$("#s2").textContent=t.m;$("#s3").textContent=S.streak;
+  $("#rank").textContent=RANKS[i][1];$("#tot").textContent=S.life+" جلسة بالمجموع";
+  if(n){var p=(S.life-RANKS[i][0])/(n[0]-RANKS[i][0]);$("#rbar").style.width=Math.round(p*100)+"%";$("#nxt").textContent="باقي "+(n[0]-S.life)+" جلسات للرتبة: "+n[1]}
+  else{$("#rbar").style.width="100%";$("#nxt").textContent="وصلت لأعلى رتبة."}
+  var g="";for(var k=0;k<GOAL;k++)g+='<i class="'+(k<t.s?"on":"")+'"></i>';
+  $("#goal").innerHTML=g;$("#gt").textContent=Math.min(t.s,GOAL)+" / "+GOAL;
+  var w="",d=new Date();for(var j=6;j>=0;j--){var x=new Date(d);x.setDate(d.getDate()-j);var r=S.h[dk(x)];w+='<i class="'+(r&&r.s?"on":"")+'"></i>'}
+  $("#wk").innerHTML=w;
+}
+function beep(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  [0,.22,.44].forEach(function(t,i){var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=i===2?880:587;o.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.2);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.22)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+}
+function milestones(){
+  if(mode!=="f")return;var p=(total-left)/total;
+  for(var i=0;i<MS.length;i++)if(p>=MS[i][0]&&!shown[i]){shown[i]=1;say(MS[i][1])}
+}
+function tick(){left=Math.max(0,Math.ceil((endAt-Date.now())/1000));render();milestones();if(left<=0)done()}
+function start(){if(running)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  running=true;endAt=Date.now()+left*1000;tk=setInterval(tick,250);render()}
+function pause(){if(!running)return;running=false;clearInterval(tk);left=Math.max(0,Math.ceil((endAt-Date.now())/1000));render()}
+function setMode(m){mode=m;total=left=(m==="f"?cfg.f:cfg.b)*60;shown={}}
+function overlay(h,p){$("#oh").textContent=h;$("#op").textContent=p;$("#ov").classList.add("show")}
+function done(){
+  clearInterval(tk);running=false;beep();
+  if(mode==="f"){
+    var oldR=rankIdx(),t=today(),r=S.h[t]||{s:0,m:0};r.s++;r.m+=cfg.f;S.h[t]=r;S.life++;
+    var y=new Date();y.setDate(y.getDate()-1);
+    if(S.last!==t){S.streak=(S.last===dk(y))?S.streak+1:1;S.last=t}
+    sv();
+    var newR=rankIdx(),msg=DONE[Math.min(r.s,6)]||"فوق الهدف. وحش.";
+    if(newR>oldR)overlay("رتبة جديدة",RANKS[newR][1]+". ترقيت بجهدك."); else overlay("+١ جلسة",msg);
+    setMode("b");say(pick(BQ));render();
+  }else{setMode("f");say(pick(QS));render()}
+}
+$("#ok").onclick=function(){$("#ov").classList.remove("show");if(mode==="b")start()};
+$("#go").onclick=function(){running?pause():start()};
+$("#reset").onclick=function(){pause();setMode(mode);render()};
+$("#skip").onclick=function(){pause();setMode(mode==="f"?"b":"f");render()};
+function applyPreset(f,b){cfg.f=f;cfg.b=b;pause();setMode("f");say(pick(QS));render()}
+function customApply(){var f=Math.min(180,Math.max(5,parseInt($("#cmin").value,10)||60)),b=Math.max(1,Math.round(f/3));$("#cb").textContent="استراحة "+b+" د";applyPreset(f,b)}
+$("#chips").onclick=function(e){var c=e.target.closest(".chip");if(!c)return;
+  document.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on")});c.classList.add("on");
+  var f=+c.dataset.f;if(f===0){$("#custom").classList.add("show");customApply()}else{$("#custom").classList.remove("show");applyPreset(f,+c.dataset.b)}};
+$("#cmin").oninput=customApply;
+$("#task").onchange=function(){if(this.value)say("المهمة: "+this.value+". يلا.")};
+$("#theme").onclick=function(){var r=document.documentElement,d=r.dataset.t==="d"||(!r.dataset.t&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.t=d?"l":"d"};
+document.addEventListener("visibilitychange",function(){if(running)tick()});
+say(pick(QS));render();
+})();
+</script>
+</body>
+</html>
