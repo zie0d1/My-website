@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Exam Planner · مخطط الامتحانات</title>
+<meta name="claude:search" content="Bilingual Arabic and English exam planner for a veterinary student: live countdown to each theory and practical exam, lecture tracking with four states and custom names, coursework and grade targets, study hours, and an optional DeepSeek study plan. Saves in the browser. Sharp-cornered dashboard with sidebar, light and dark mode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaeff7;--card:#fff;--side:#dfe7f3;--tx:#1b2433;--tx2:#667085;--ac:#0071e3;--ok:#2e9e56;--amb:#e08a00;--warn:#d93025;--teal:#0e9f8e;--ind:#5b5bd6;--hero:#0b2545;--soft:rgba(20,50,100,.07);--nav:rgba(234,239,247,.85);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1a;--card:#131c2e;--side:#0d1424;--tx:#eef2fa;--tx2:#9aa6bd;--ac:#0a84ff;--ok:#32d074;--hero:#12305a;--soft:rgba(130,170,255,.1);--nav:rgba(10,15,26,.82);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131c2e;--side:#0d1424;--tx:#eef2fa;--tx2:#9aa6bd;--ac:#0a84ff;--ok:#32d074;--hero:#12305a;--soft:rgba(130,170,255,.1);--nav:rgba(10,15,26,.82);color-scheme:dark}
+*{box-sizing:border-box;margin:0;border-radius:0}
+html{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.5 'IBM Plex Sans Arabic','IBM Plex Sans',-apple-system,'SF Pro Text',Inter,sans-serif;transition:background .2s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:30}
+button,input{font:inherit;color:inherit}
+input{height:36px;border:0;background:var(--soft);padding:0 10px;width:100%}
+input:focus{outline:2px solid var(--ac);outline-offset:-2px}
+.side{position:fixed;top:0;bottom:0;inset-inline-start:0;width:248px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;background:var(--side);z-index:40;transition:transform .2s;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.brand{font-weight:600;font-size:17px;padding:4px 10px 14px}
+.gh{font-size:12px;font-weight:600;color:var(--tx2);padding:16px 10px 4px}
+.sp{flex:1;min-height:12px}
+.ni{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border:0;background:none;cursor:pointer;width:100%;text-align:start;transition:background .2s,color .2s}
+.ni:hover{background:var(--soft)}
+.ic{width:28px;height:28px;background:var(--soft);display:grid;place-items:center;font-size:13px;flex:none}
+.gp .ic{background:rgba(14,159,142,.18);color:var(--teal)}.gt .ic{background:rgba(91,91,214,.18);color:var(--ind)}
+.ni.on{background:var(--ac);color:#fff}.ni.on .ic{background:rgba(255,255,255,.22);color:#fff}
+.top{position:sticky;top:env(safe-area-inset-top,0px);height:52px;z-index:35;margin-inline-start:248px;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.top h1{font-size:16px;font-weight:600}
+.ib{height:32px;min-width:32px;padding:0 10px;border:0;background:var(--soft);cursor:pointer;font-size:13px}
+.mb{display:none}
+main{margin-inline-start:248px;padding:24px 20px 60px}
+.wrap{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);padding:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mut{color:var(--tx2);font-size:13px}
+.h2{font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:12px}
+.btn{height:36px;padding:0 16px;border:0;background:var(--ac);color:#fff;cursor:pointer;transition:opacity .2s}.btn:hover{opacity:.88}.btn.s{background:var(--soft);color:var(--tx)}
+.badge{display:inline-block;padding:2px 10px;background:var(--soft);font-size:12px}.badge.u{background:rgba(217,48,37,.14);color:var(--warn)}.badge.pr{background:rgba(14,159,142,.18);color:var(--teal)}.badge.th{background:rgba(91,91,214,.18);color:var(--ind)}
+.bar{height:6px;background:var(--soft);margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.f label,.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx2)}
+.hero{background:var(--hero);color:#fff}.hero h2{font-size:24px;font-weight:600;line-height:1.3}.hero .mut{color:rgba(255,255,255,.68)}
+.hero .badge{background:rgba(255,255,255,.14)}.hero .badge.u{background:#ff453a;color:#fff}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.cd div{background:rgba(255,255,255,.09);padding:12px 4px;text-align:center}.cd b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}.cd span{font-size:12px;color:rgba(255,255,255,.68)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stats b{display:block;font-size:22px;font-weight:600}.stats .mut{font-size:12px}
+.hero .bar{background:rgba(255,255,255,.14)}
+.goal{margin-top:16px;padding:10px 12px;background:rgba(255,255,255,.1);font-size:14px}.goal b{font-size:18px}
+.hero input{background:rgba(255,255,255,.12);color:#fff}
+.sb{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px;font-size:12px;color:var(--tx2)}.sc{display:inline-flex;align-items:center;gap:6px}.sc i{width:8px;height:8px;background:#8e95a3}.sc.s1 i{background:var(--ac)}.sc.s2 i{background:var(--ok)}.sc.s3 i{background:var(--amb)}.sc b{color:var(--tx)}
+.ll{display:flex;flex-direction:column;gap:8px}
+.li{background:var(--soft);padding:12px;border-inline-start:3px solid #8e95a3;display:flex;flex-direction:column;gap:10px;transition:border-color .2s}.li.v1{border-inline-start-color:var(--ac)}.li.v2{border-inline-start-color:var(--ok)}.li.v3{border-inline-start-color:var(--amb)}
+.lh{display:flex;align-items:center;gap:10px}.ln{width:26px;height:26px;display:grid;place-items:center;background:var(--card);color:var(--tx2);font-size:12px;font-weight:600;flex:none}
+.lnm{background:transparent;height:28px;padding:0;font-weight:500}.lnm:focus{outline:0;background:var(--card);padding:0 8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sg{min-height:34px;padding:2px 4px;border:0;background:var(--card);color:var(--tx2);font-size:11.5px;line-height:1.2;cursor:pointer;transition:background .2s,color .2s}
+.sg.on{color:#fff}.sg.s0.on{background:#8e95a3}.sg.s1.on{background:var(--ac)}.sg.s2.on{background:var(--ok)}.sg.s3.on{background:var(--amb)}
+.res{margin-top:10px;padding:10px 12px;background:var(--soft);font-size:14px}
+.grs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.gr{background:var(--soft);padding:12px;display:flex;flex-direction:column;border-inline-start:3px solid var(--ac)}.gr span{font-size:13px;color:var(--tx2)}.gr b{font-size:18px}
+.hrs{display:flex;gap:8px;margin-top:14px}
+.ur{padding:12px;margin:0 -12px;cursor:pointer;transition:background .2s}.ur:hover{background:var(--soft)}
+.tabs{display:flex;gap:8px}.tab{height:36px;padding:0 20px;border:0;background:var(--card);cursor:pointer;color:var(--tx2)}.tab.on{background:var(--ac);color:#fff}
+.su{margin-top:16px}.g3{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:8px;margin-top:8px}
+.aiout{line-height:1.8;font-size:14px}
+.scrim{display:none}
+@media(max-width:860px){
+.side{transform:translateX(100%)}[dir=ltr] .side{transform:translateX(-100%)}.side.open{transform:none}
+.scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:39}
+.top,main{margin-inline-start:0}.mb{display:inline-block}}
+</style>
+</head>
+<body>
+<aside class="side" id="side"></aside><div class="scrim" id="scrim"></div>
+<header class="top"><div class="row" style="gap:8px"><button class="ib mb" data-a="menu">☰</button><h1 id="ttl"></h1></div><div class="row" style="gap:6px"><button class="ib" data-a="lang">EN / ع</button><button class="ib" data-a="theme">◐</button></div></header>
+<main><div class="wrap" id="app"></div></main>
+<script>
+const T={ar:{app:'مخطط الامتحانات',today:'اليوم',setup:'الإعداد',ai:'المساعد الذكي',settings:'الإعدادات',theory:'نظري',practical:'عملي',lectures:'المحاضرات',days:'يوم',hr:'ساعة',min:'دقيقة',sec:'ثانية',none:'لا توجد امتحانات قادمة',read:'مقروءة',rev:'مراجعة',st0:'لم أقرأ',st1:'قرأت',st2:'قرأت وراجعت',st3:'راجعت فقط',lec1:'محاضرة',count:'عدد المحاضرات',date:'الموعد',time:'الوقت',goal:'هدف اليوم من المحاضرات',upc:'الامتحانات القادمة',grd:'الدرجات والتقدير',cw:'درجة السعي',tg:'الدرجة المطلوبة (من 100)',tgl:'للوصول لهدفك تحتاج',fe:'درجتك التقديرية بالنهائي',hp:'ساعات مخططة',hd:'ساعات منجزة',reach:'تحتاج بالنهائي',done:'محقق',sum:'مجموعك التقديري',addT:'+ نظري',addP:'+ عملي',setupN:'أدخل عدد المحاضرات والموعد لكل مادة. التعديلات تُحفظ تلقائياً.',passMark:'درجة النجاح',cwMax:'أعلى درجة سعي',finMax:'أعلى درجة نهائي',exTime:'وقت بدء الامتحان',exp:'تصدير نسخة',imp:'استيراد نسخة',reset:'إعادة ضبط البيانات',sure:'تأكيد المسح؟',bk:'احفظ نسخة احتياطية بشكل دوري، المتصفح قد يمسح البيانات.',aiT:'خطة دراسة بالذكاء الاصطناعي',aiNote:'يرسل المساعد جدول امتحاناتك وتقدمك بالمحاضرات إلى DeepSeek ويبني لك خطة يومية. مفتاح API محفوظ على متصفحك فقط.',aiH:'ساعات الدراسة باليوم',aiN:'ملاحظات للمساعد (اختياري)',aiGo:'أنشئ الخطة',aiP:'الخطة',aiNone:'لم تنشئ خطة بعد.',aiKey:'أدخل مفتاح DeepSeek API أولاً.',aiWait:'جارٍ إنشاء الخطة...',aiErr:'تعذّر الاتصال',aiHint:'الاتصال بـ DeepSeek يعمل فقط عند فتح الملف على جهازك، ولا يعمل من رابط claude.ai.'},
+en:{app:'Exam Planner',today:'Today',setup:'Setup',ai:'AI Planner',settings:'Settings',theory:'Theory',practical:'Practical',lectures:'Lectures',days:'days',hr:'hours',min:'min',sec:'sec',none:'No upcoming exams',read:'read',rev:'reviewed',st0:'Unread',st1:'Read',st2:'Read + reviewed',st3:'Reviewed only',lec1:'Lecture',count:'Lecture count',date:'Date',time:'Time',goal:'Today’s lecture goal',upc:'Upcoming exams',grd:'Grades',cw:'Coursework score',tg:'Target total (of 100)',tgl:'For your target you need',fe:'Your estimated final score',hp:'Planned hours',hd:'Hours done',reach:'You need in final',done:'Secured',sum:'Estimated total',addT:'+ Theory',addP:'+ Practical',setupN:'Enter lecture count and date for each subject. Changes save automatically.',passMark:'Pass mark',cwMax:'Coursework max',finMax:'Final max',exTime:'Exam start time',exp:'Export backup',imp:'Import backup',reset:'Reset data',sure:'Confirm wipe?',bk:'Export a backup regularly, the browser may clear its storage.',aiT:'AI study plan',aiNote:'Sends your exam schedule and lecture progress to DeepSeek and builds a daily plan. Your API key stays in this browser only.',aiH:'Study hours per day',aiN:'Notes for the assistant (optional)',aiGo:'Generate plan',aiP:'Plan',aiNone:'No plan yet.',aiKey:'Enter your DeepSeek API key first.',aiWait:'Generating plan...',aiErr:'Request failed',aiHint:'DeepSeek calls only work when the file is opened on your device, not from the claude.ai link.'}};
+const SUBS=[['int','باطنية','Internal Medicine','2027-01-03',null],['pat','تشريح مرضي','Pathology','2027-01-04','2026-12-20'],['epi','وبائية','Epidemiology','2027-01-05',null],['inf','معدية','Infectious Diseases','2027-01-07',null],['fer','خصوبة','Theriogenology','2027-01-10','2026-12-24'],['pou','أمراض دواجن','Poultry Diseases','2027-01-12','2026-12-27'],['dia','تشخيصات','Diagnostics','2027-01-13','2026-12-21'],['sur','جراحة','Surgery','2027-01-14','2026-12-23'],['vet','تطبيق بيطري','Applied Veterinary',null,'2026-12-29']];
+const BANDS=[{ar:'امتياز',en:'Excellent',min:90},{ar:'جيد جداً',en:'Very good',min:80},{ar:'جيد',en:'Good',min:70},{ar:'متوسط',en:'Medium',min:60},{ar:'مقبول',en:'Pass',min:50}];
+const mk=d=>d?{n:0,date:d,l:[]}:null;
+const fresh=()=>({lang:'ar',theme:'auto',pass:50,cwMax:40,finMax:60,examTime:'08:00',subs:SUBS.map(s=>({id:s[0],ar:s[1],en:s[2],th:mk(s[3]),pr:mk(s[4]),cw:'',tg:'',hp:'',hd:'',fe:''}))});
+let S;try{S=JSON.parse(localStorage.getItem('xp1'))}catch(e){}
+if(!S||!S.subs)S=fresh();
+let V='today',cur=null,curK=null;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('xp1',JSON.stringify(S))}catch(e){}};
+const t=k=>T[S.lang][k],nm=s=>s[S.lang];
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=x=>esc(x).replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const dd=d=>Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString(S.lang==='ar'?'ar':'en',{day:'numeric',month:'short'});
+const parts=s=>[['th',s.th],['pr',s.pr]].filter(p=>p[1]);
+const pk=k=>t(k==='th'?'theory':'practical');
+const et=p=>(p&&p.tm)||S.examTime||'08:00';
+const ts=p=>p.date+'T'+et(p)+':00';
+const cnt=p=>{const c=[0,0,0,0];p.l.forEach(v=>c[v]++);return c};
+const bands=()=>BANDS.map((b,i)=>i===4?{...b,min:S.pass}:b);
+function applyTheme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.lang=S.lang;r.dir=S.lang==='ar'?'rtl':'ltr'}
+function upcoming(){const a=[];S.subs.forEach(s=>parts(s).forEach(([k,p])=>{if(!p.date)return;const x=new Date(ts(p)).getTime();if(x+108e5>Date.now())a.push({s,k,p,d:Math.max(0,dd(p.date)),x})}));return a.sort((a,b)=>a.x-b.x)}
+function render(){applyTheme();
+const it=(v,ic,l)=>`<button class="ni ${V===v?'on':''}" data-a="nav" data-v="${v}"><span class="ic">${ic}</span>${l}</button>`;
+const grp=(k,lab)=>{const a=S.subs.filter(s=>s[k]).sort((x,y)=>(x[k].date||'9')<(y[k].date||'9')?-1:1);return a.length?`<div class="gh">${lab}</div>`+a.map(s=>`<button class="ni g${k==='pr'?'p':'t'} ${V==='subject'&&cur===s.id&&curK===k?'on':''}" data-a="sel" data-id="${s.id}" data-k="${k}"><span class="ic">${s[k].date?Math.max(0,dd(s[k].date)):'–'}</span>${nm(s)}</button>`).join(''):''};
+$('side').innerHTML=`<div class="brand">${t('app')}</div>`+it('today','◎',t('today'))+it('setup','▤',t('setup'))+grp('pr',t('practical'))+grp('th',t('theory'))+'<div class="sp"></div>'+it('ai','✦',t('ai'))+it('settings','⚙',t('settings'));
+const sb=S.subs.find(x=>x.id===cur);
+$('ttl').textContent=V==='subject'&&sb?nm(sb):t(V==='subject'?'setup':V);
+$('app').innerHTML=({today,subject:subjectPage,setup,ai:aiPage,settings})[V]();
+tick()}
+function today(){const a=upcoming();
+if(!a.length)return `<div class="card"><p class="mut">${t('none')}</p><div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn" data-a="nav" data-v="setup">${t('setup')}</button></div></div>`;
+return examView(a[0].s,a[0].k)+`<div class="card"><div class="h2">${t('upc')}</div>${a.map(e=>{const n=e.p.l.length,r=n?Math.round(e.p.l.filter(x=>x).length/n*100):0;return `<div class="ur" data-a="open" data-id="${e.s.id}" data-k="${e.k}"><div class="row"><div><b>${nm(e.s)}</b> <span class="badge ${e.k}">${pk(e.k)}</span><div class="mut">${fmt(e.p.date)} · ${et(e.p)}</div></div><span class="badge ${e.d<=3?'u':''}">${e.d} ${t('days')}</span></div><div class="bar"><i style="width:${r}%"></i></div></div>`}).join('')}</div>`}
+function subjectPage(){const s=S.subs.find(x=>x.id===cur);if(!s)return setup();
+const ks=parts(s).map(x=>x[0]).reverse();if(!ks.includes(curK))curK=ks[0];
+return `<div class="tabs">${ks.map(k=>`<button class="tab ${k===curK?'on':''}" data-a="tab" data-k="${k}">${pk(k)}</button>`).join('')}</div>`+(curK?examView(s,curK):`<div class="card"><p class="mut">${t('setupN')}</p></div>`)}
+function examView(s,k){const p=s[k];return hero(s,k,p)+lecCard(s,k,p)+gradeCard(s)}
+function hero(s,k,p){const c=cnt(p),n=p.l.length,rd=c[1]+c[2],rv=c[2]+c[3],pc=x=>n?Math.round(x/n*100):0,d=p.date?Math.max(0,dd(p.date)):null;
+return `<div class="card hero"><div class="row"><div><div class="mut">${pk(k)}${d!==null?' · '+fmt(p.date)+' · '+et(p):''}</div><h2>${nm(s)}</h2></div>${d!==null?`<span class="badge ${d<=3?'u':''}">${d} ${t('days')}</span>`:''}</div>${p.date?`<div id="cd" class="cd" data-ts="${ts(p)}"></div>`:`<p class="mut" style="margin:14px 0">${t('setupN')}</p>`}${n?`<div class="stats"><div><b>${n}</b><span class="mut">${t('lectures')}</span></div><div><b>${rd}</b><span class="mut">${t('read')} · ${pc(rd)}%</span></div><div><b>${rv}</b><span class="mut">${t('rev')} · ${pc(rv)}%</span></div></div><div class="bar"><i style="width:${pc(rd)}%"></i></div><div class="bar"><i style="width:${pc(rv)}%;background:var(--ok)"></i></div>${c[0]&&d!==null?`<div class="goal">${t('goal')}: <b>${Math.ceil(c[0]/Math.max(1,d))}</b></div>`:''}`:`<label class="fl" style="color:rgba(255,255,255,.7)">${t('count')}<input type="number" min="0" max="80" data-f="n" data-k="${k}" data-id="${s.id}"></label>`}</div>`}
+function lecCard(s,k,p){if(!p.l.length)return '';const c=cnt(p),n0=p.nm||[];
+return `<div class="card"><div class="h2">${t('lectures')}</div><div class="sb">${[1,2,3,0].map(x=>`<span class="sc s${x}"><i></i>${t('st'+x)} <b>${c[x]}</b></span>`).join('')}</div><div class="ll">${p.l.map((v,i)=>`<div class="li v${v}"><div class="lh"><span class="ln">${i+1}</span><input class="lnm" type="text" placeholder="${t('lec1')} ${i+1}" value="${esc(n0[i])}" data-nm="1" data-id="${s.id}" data-k="${k}" data-i="${i}"></div><div class="seg">${[0,1,2,3].map(x=>`<button class="sg s${x}${v===x?' on':''}" data-a="set" data-id="${s.id}" data-k="${k}" data-i="${i}" data-v="${x}">${t('st'+x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
+function gout(s){const cw=parseFloat(s.cw),fe=parseFloat(s.fe),tg=parseFloat(s.tg);let h=`<div class="res">${t('hd')}: <b>${s.hd||0}</b> / ${s.hp||0}</div>`;
+if(isNaN(cw))return h;
+if(!isNaN(fe))h+=`<div class="res">${t('sum')}: <b>${cw+fe}</b>/100</div>`;
+if(!isNaN(tg)){const n=tg-cw;h+=`<div class="res">${t('tgl')}: ${n<=0?t('done'):n>S.finMax?'✗':`<b>${n}</b>/${S.finMax}`}</div>`}
+const b=bands().map(b=>{const n=b.min-cw;return n>S.finMax?'':`<div class="gr"><span>${b[S.lang]}</span><b>${n<=0?t('done'):n+'/'+S.finMax}</b></div>`}).join('');
+return h+(b?`<div class="h2" style="margin:16px 0 8px">${t('reach')}</div><div class="grs">${b}</div>`:'')}
+function gradeCard(s){const I=(k,l)=>`<label>${l}<input type="number" value="${esc(s[k])}" data-s="${k}" data-id="${s.id}"></label>`;
+return `<div class="card"><div class="h2">${t('grd')}</div><div class="f">${I('cw',t('cw')+' (/'+S.cwMax+')')}${I('fe',t('fe')+' (/'+S.finMax+')')}${I('tg',t('tg'))}${I('hp',t('hp'))}</div><div class="hrs"><button class="btn s" data-a="hrs" data-id="${s.id}" data-v="0.5">+30 ${t('min')}</button><button class="btn s" data-a="hrs" data-id="${s.id}" data-v="1">+1 ${t('hr')}</button></div><div id="gout">${gout(s)}</div></div>`}
+function setup(){return `<div class="card"><p class="mut">${t('setupN')}</p></div>`+S.subs.map(s=>`<div class="card"><div class="row"><b>${nm(s)}</b><span>${['pr','th'].filter(k=>!s[k]).map(k=>`<button class="btn s" data-a="add" data-id="${s.id}" data-k="${k}">${t(k==='pr'?'addP':'addT')}</button>`).join(' ')}</span></div>${parts(s).reverse().map(([k,p])=>`<div class="su"><span class="badge ${k}">${pk(k)}</span><div class="g3"><label class="fl">${t('count')}<input type="number" min="0" max="80" value="${p.l.length||''}" data-f="n" data-q="1" data-k="${k}" data-id="${s.id}"></label><label class="fl">${t('date')}<input type="date" value="${p.date||''}" data-f="date" data-k="${k}" data-id="${s.id}"></label><label class="fl">${t('time')}<input type="time" value="${et(p)}" data-f="tm" data-k="${k}" data-id="${s.id}"></label></div></div>`).join('')}</div>`).join('')}
+function settings(){return `<div class="card"><div class="f"><label>${t('passMark')}<input type="number" value="${S.pass}" data-g="pass"></label><label>${t('cwMax')}<input type="number" value="${S.cwMax}" data-g="cwMax"></label><label>${t('finMax')}<input type="number" value="${S.finMax}" data-g="finMax"></label><label>${t('exTime')}<input type="time" value="${S.examTime||'08:00'}" data-g="examTime"></label></div></div><div class="card"><p class="mut" style="margin-bottom:12px">${t('bk')}</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-a="exp">${t('exp')}</button><button class="btn s" data-a="imp">${t('imp')}</button><button class="btn s" data-a="rst">${t('reset')}</button></div><input type="file" id="fi" accept=".json" hidden></div>`}
+function aiPage(){let k='';try{k=localStorage.getItem('xp1key')||''}catch(e){}const a=S.ai||{};
+return `<div class="card"><div class="h2">${t('aiT')}</div><p class="mut" style="margin-bottom:12px">${t('aiNote')}</p><div class="f"><label>DeepSeek API key<input type="password" value="${esc(k)}" data-key="1" autocomplete="off"></label><label>${t('aiH')}<input type="number" value="${esc(a.hpd)}" data-ai="hpd"></label></div><div class="f" style="margin-top:10px"><label style="grid-column:1/-1">${t('aiN')}<input type="text" value="${esc(a.notes)}" data-ai="notes"></label></div><div style="margin-top:14px"><button class="btn" data-a="gen">${t('aiGo')}</button></div></div><div class="card"><div class="h2">${t('aiP')}</div><div id="aiout" class="aiout">${S.plan?md(S.plan):`<span class="mut">${t('aiNone')}</span>`}</div></div>`}
+function ctx(){const L=['Today: '+new Date().toISOString().slice(0,10)];
+S.subs.forEach(s=>parts(s).forEach(([k,p])=>{const c=cnt(p),u=p.l.map((v,i)=>v==0&&p.nm&&p.nm[i]?p.nm[i]:null).filter(Boolean);L.push(`- ${s.en} (${s.ar}) ${k==='pr'?'practical':'theory'} exam ${p.date||'?'} ${et(p)}: ${p.l.length} lectures; unread ${c[0]}, read ${c[1]}, read+reviewed ${c[2]}, reviewed only ${c[3]}${u.length?'; unread titles: '+u.join(', '):''}; coursework ${s.cw||'?'}/${S.cwMax}; target ${s.tg||'?'}/100; planned hours ${s.hp||'?'}`)}));
+if(S.ai&&S.ai.hpd)L.push('Study hours available per day: '+S.ai.hpd);if(S.ai&&S.ai.notes)L.push('Notes: '+S.ai.notes);L.push('Reply in '+(S.lang==='ar'?'Arabic':'English'));return L.join('\n')}
+async function gen(){let k='';try{k=localStorage.getItem('xp1key')||''}catch(e){}
+const out=$('aiout');if(!k){out.innerHTML=`<span class="mut">${t('aiKey')}</span>`;return}
+out.innerHTML=`<span class="mut">${t('aiWait')}</span>`;
+try{const r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:'You are a study planner for a veterinary student. Build a realistic day-by-day plan from today until the last exam. Prioritize the nearest exams, schedule unread lectures first, then reviews, and keep a short buffer or rest each day. Practical exams come before theory exams. Be concise: one short heading per day and bullet lines.'},{role:'user',content:ctx()}]})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);S.plan=j.choices[0].message.content;save();render()}catch(err){out.innerHTML=`<span style="color:var(--warn)">${t('aiErr')}: ${esc(err.message)}</span><div class="mut" style="margin-top:8px">${t('aiHint')}</div>`}}
+function tick(){const el=$('cd');if(!el)return;let ms=new Date(el.dataset.ts)-new Date();if(ms<0)ms=0;const s=Math.floor(ms/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60],L=[t('days'),t('hr'),t('min'),t('sec')];el.innerHTML=v.map((x,i)=>`<div><b>${String(x).padStart(2,'0')}</b><span>${L[i]}</span></div>`).join('')}
+const side=$('side'),scrim=$('scrim'),closeM=()=>{side.classList.remove('open');scrim.classList.remove('open')};
+scrim.onclick=closeM;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset,a=D.a,s=S.subs.find(x=>x.id===D.id);
+if(a==='menu'){side.classList.toggle('open');scrim.classList.toggle('open');return}
+if(a==='nav'){V=D.v;closeM();scrollTo(0,0)}
+else if(a==='sel'||a==='open'){cur=D.id;curK=D.k;V='subject';closeM();scrollTo(0,0)}
+else if(a==='tab')curK=D.k;
+else if(a==='lang')S.lang=S.lang==='ar'?'en':'ar';
+else if(a==='theme')S.theme=S.theme==='dark'?'light':'dark';
+else if(a==='set'){const q=s[D.k],i=+D.i,v=+D.v;q.l[i]=q.l[i]===v?0:v}
+else if(a==='hrs')s.hd=Math.round(((parseFloat(s.hd)||0)+ +D.v)*10)/10;
+else if(a==='add')s[D.k]={n:0,date:'',l:[]};
+else if(a==='gen'){gen();return}
+else if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='exam-planner-backup.json';l.click();return}
+else if(a==='imp'){$('fi').click();return}
+else if(a==='rst'){if(!confirm(t('sure')))return;S=fresh()}
+save();render()});
+document.addEventListener('change',e=>{const i=e.target,D=i.dataset,s=S.subs.find(x=>x.id===(D.id||cur)),p=s&&D.k?s[D.k]:null;
+if(i.id==='fi'){const f=i.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(d.subs){S=d;save();render()}}catch(_){}});return}
+if(D.g){S[D.g]=D.g==='examTime'?(i.value||'08:00'):(parseFloat(i.value)||0);save();return}
+if(D.key){try{localStorage.setItem('xp1key',i.value.trim())}catch(_){}return}
+if(D.ai){S.ai=Object.assign({},S.ai,{[D.ai]:i.value});save();return}
+if(!p)return;
+if(D.nm!==undefined){p.nm=p.nm||[];p.nm[+D.i]=i.value;save();return}
+if(D.f==='n'){const n=Math.max(0,Math.min(80,parseInt(i.value)||0));p.l=Array.from({length:n},(_,j)=>p.l[j]||0);p.n=n;save();if(!D.q)render();return}
+if(D.f==='date'){p.date=i.value;save();return}
+if(D.f==='tm'){p.tm=i.value;save()}});
+document.addEventListener('input',e=>{const i=e.target;if(!i.dataset.s)return;const s=S.subs.find(x=>x.id===i.dataset.id);if(!s)return;s[i.dataset.s]=i.value;save();const g=$('gout');if(g)g.innerHTML=gout(s)});
+setInterval(tick,1000);render();
+</script>
+</body>
+</html>
