@@ -2,225 +2,198 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مترجم الملازم</title>
-<meta name="description" content="حوّل ملف JSON المترجم إلى ملزمة ثنائية اللغة بصيغة PDF.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2317407B'/><path d='M10 8h12v16H10z' fill='%23fff'/></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محوّل المستندات ثنائي اللغة</title>
+<meta name="claude:search" content="Arabic interface tool. Copy a ready-made English prompt for another AI, paste back the JSON it returns, and the page lays out a neat bilingual Arabic and English document ready to save as PDF. Related to bilingual translation, OCR document conversion and JSON to PDF.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap">
 <style>
-:root{--bl:#17407B;--bl2:#2A63A9;--lb:#E8EEF9;--rd:#D92B2B;--pk:#F5B5B5;--fs:15px;--ease:cubic-bezier(.22,1,.36,1)}
-*{box-sizing:border-box}
-body{margin:0;background:#000;color:#fff;font-family:'Geist','IBM Plex Sans Arabic',sans-serif;font-size:16px;line-height:24px}
-.skip{position:absolute;top:-64px;inset-inline-start:16px;background:#fff;color:#000;padding:8px 12px;border-radius:8px;z-index:9}
-.skip:focus{top:16px}
-.app{display:grid;grid-template-columns:400px 1fr;gap:24px;padding:24px;max-width:1280px;margin:0 auto}
-.panel{display:flex;flex-direction:column;gap:16px;position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
-h1.brand{font-size:30px;line-height:36px;font-weight:600;margin:0 0 8px;max-width:680px;background:linear-gradient(to right,#fff,#9B9B9B);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
-.sub{margin:0;color:#9B9B9B;font-size:14px;line-height:20px;text-wrap:pretty}
-.card{background:#181818;border:1px solid #313131;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.card h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
-.card p{margin:0;font-size:14px;line-height:20px;color:#9B9B9B}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-button,.btn{font:inherit;font-size:14px;line-height:20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #313131;background:#272727;color:#fff;cursor:pointer;transition:background-color .3s var(--ease),opacity .3s var(--ease)}
-button:hover,.btn:hover{background:#313131}
-button:active,.btn:active{transform:scale(.98)}
-button:disabled{opacity:.4;pointer-events:none}
-.primary{background:#fff;color:#000;border-color:#fff}
-.primary:hover{background:#E5E5E5}
-:focus-visible{outline:2px solid #fff;outline-offset:2px}
-textarea{width:100%;min-height:120px;resize:vertical;background:#1F1F1F;color:#fff;border:1px solid #313131;border-radius:8px;padding:12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;line-height:16px;text-align:left}
-textarea::placeholder{color:#6b6b6b}
-.err{color:#FCA5A5;font-size:14px;line-height:20px;margin:0}
-.chips{display:flex;flex-direction:column;gap:8px}
-.chip{display:flex;align-items:center;justify-content:space-between;background:#1F1F1F;border-radius:8px;padding:4px 4px 4px 12px;font-size:14px;line-height:20px}
-.chip button{padding:4px 8px;background:transparent;border-color:transparent}
-.seg{display:flex;gap:8px}
-.seg button[aria-pressed=true]{background:#fff;color:#000}
-.lbl{font-size:12px;line-height:16px;font-weight:500;color:#9B9B9B}
-.stage{min-width:0;overflow:hidden}
-.paper{background:#fff;color:#1F2937;width:794px;padding:40px;border-radius:12px;font-size:var(--fs);line-height:1.7;min-height:480px;transform-origin:top right}
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:380px;color:#525252;text-align:center}
-.empty i{font-size:48px;color:#A3A3A3}
-.empty p{margin:0;max-width:320px;text-wrap:balance}
-/* handout */
-.cover{display:grid;grid-template-columns:1fr 1fr;direction:ltr;background:linear-gradient(135deg,var(--bl),var(--bl2));color:#fff;border-radius:20px;padding:32px 0}
-.cv{padding:8px 32px;display:flex;flex-direction:column;gap:8px;justify-content:center}
-.cv.en{border-right:1px solid rgba(255,255,255,.35)}
-.cv.ar{direction:rtl;text-align:right}
-.cv h2{margin:0 0 8px;font-size:2.3em;line-height:1.1;font-weight:700;text-wrap:balance}
-.cv .m0{font-size:1.2em;font-weight:600}
-.cv .m{font-size:.9em;opacity:.92}
-.cv .ml{font-size:.9em;font-weight:700}
-.cap{text-align:center;color:#6B7280;font-size:.8em;margin:12px 0 24px;direction:ltr}
-.r{display:grid;grid-template-columns:1fr 1fr;direction:ltr;border-bottom:1px solid #E5E7EB;break-inside:avoid}
-.r>div{padding:8px 16px;min-width:0}
-.r>.en{border-right:1px solid #D1D5DB;direction:ltr;text-align:left}
-.r>.ar{direction:rtl;text-align:right}
-.mk{color:var(--bl2);font-weight:700;flex:none}
-.li>div,.chk>div{display:flex;gap:12px;align-items:baseline}
-.h1{background:var(--lb);border-radius:12px;border-bottom:0;margin:24px 0 8px;position:relative;break-after:avoid}
-.h1::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--bl);border-radius:12px 0 0 12px}
-.h1>div{padding:12px 16px 12px 24px;color:var(--bl);font-weight:700;font-size:1.3em;line-height:1.35}
-.h1>.ar{padding:12px 16px}
-.h2{border-bottom:0;margin-top:16px;break-after:avoid}
-.h2>div{color:var(--rd);font-weight:700;font-size:1.25em}
-.h2>.ar{border-bottom:2px solid var(--pk)}
-.h3{border-bottom:0;break-after:avoid}
-.h3>div{color:var(--bl2);font-weight:700;font-size:.9em}
-.note>div{background:#F1F6FD}
-.fig>div{color:#6B7280;font-size:.9em;text-align:center!important}
-.r b{font-weight:700}
-.lt{unicode-bidi:isolate;font-family:'Geist',sans-serif}
-.paper table{width:100%;border-collapse:collapse;font-size:.9em;line-height:1.5}
-.paper th{background:var(--bl);color:#fff;padding:4px 8px;text-align:start}
-.paper td{padding:4px 8px;border-bottom:1px solid #E5E7EB;vertical-align:top}
-@media(max-width:900px){.app{grid-template-columns:1fr;padding:16px}.panel{position:static;max-height:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@page{size:A4;margin:14mm 14mm 18mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:9px;color:#6B7280}}
-@media print{
-body{background:#fff}.panel,.skip{display:none}
-.stage{overflow:visible}
-.app{display:block;padding:0;max-width:none}
-.paper{width:auto;padding:0;border-radius:0;min-height:0;zoom:1!important}
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef1f5;--card:#fff;--ink:#1c2432;--mut:#5d697a;--line:#d5dbe4;--acc:#1e3a5f;--accink:#fff;--okc:#1f6b45;--wc:#9a3b12;--wbg:#fff2e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--card:#1a212c;--ink:#e6e9ef;--mut:#99a3b3;--line:#2c3544;--acc:#8fb4e8;--accink:#0e1522;--okc:#6fd09c;--wc:#f3b27d;--wbg:#2a2018}}
+:root[data-theme="dark"]{--bg:#11151c;--card:#1a212c;--ink:#e6e9ef;--mut:#99a3b3;--line:#2c3544;--acc:#8fb4e8;--accink:#0e1522;--okc:#6fd09c;--wc:#f3b27d;--wbg:#2a2018}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,system-ui,sans-serif}
+.chrome{max-width:760px;margin:0 auto;padding:20px 16px 4px}
+h1.t{font-size:1.5rem;margin:8px 0 2px}.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 4px}.hint{color:var(--mut);font-size:.9rem;margin:0 0 10px}
+textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,.btn,select{font:600 .9rem Cairo,sans-serif;border-radius:10px;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin-top:10px;font-size:.92rem}.ok{color:var(--okc)}.err{color:var(--wc)}
+.warn{background:var(--wbg);color:var(--wc);border-radius:10px;padding:8px 12px;margin-top:8px}
+.paper{--fe:'IBM Plex Sans',system-ui,sans-serif;--fa:'IBM Plex Sans Arabic','Noto Sans Arabic',Cairo,sans-serif;--pi:#1c2432;--pa:#1e3a5f;--pg:#a68a4e;--pm:#667085;--pl:#d9dee7;background:#fff;color:var(--pi);max-width:210mm;margin:8px auto 30px;padding:18mm 16mm;border-radius:3px;box-shadow:0 1px 3px #0003,0 14px 34px #0002;font:10.5pt/1.65 var(--fe);box-sizing:border-box;orphans:3;widows:3;font-kerning:normal;text-rendering:optimizeLegibility}
+.paper[hidden]{display:none}.paper.f-cairo{--fe:Cairo,system-ui,sans-serif;--fa:Cairo,system-ui,sans-serif}.paper a{color:inherit;text-decoration:none}
+.en{text-align:left}.ar{font-family:var(--fa);font-size:12pt;line-height:1.85;text-align:right}
+.dh{text-align:center;padding-top:3mm;margin-bottom:7mm}
+.dh h1{margin:0;font-weight:600;font-size:25pt;line-height:1.2;text-wrap:balance}
+.dh h1.ar{font-weight:700;font-size:25pt;line-height:1.5;color:var(--pa);margin-top:2mm;text-align:center}
+.orn,.end{display:flex;align-items:center;gap:3mm}.orn{width:58mm;margin:5mm auto}
+.orn:before,.orn:after,.end:before,.end:after{content:"";flex:1;border-top:.5pt solid var(--pg)}
+.orn i,.end i{flex:none;width:1.8mm;height:1.8mm;background:var(--pg);transform:rotate(45deg)}
+.sub{margin:0;color:var(--pm);font-size:12pt}.sub.ar{font-size:13.5pt;line-height:1.7;text-align:center}
+.row{display:grid;margin:0}.row>div{min-width:0;padding-bottom:3mm}
+.side .row{grid-template-columns:1fr 1fr}.side .row>.en{padding-right:5.5mm}.side .row>.ar{padding-left:5.5mm;border-left:.5pt solid var(--pl)}
+.stack .row>.ar{padding-top:.5mm;color:#26406a}
+.row p,.row ul,.row ol{margin:0}.row p{text-align:justify;hyphens:auto}
+.row ul,.row ol{list-style:none;padding:0;counter-reset:n}.row li{position:relative;padding-inline-start:6.5mm;margin-bottom:1.6mm;counter-increment:n}
+.row li:before{position:absolute;inset-inline-start:0;top:0;font-weight:700}
+.row ul>li:before{content:"";top:.6em;width:1.6mm;height:1.6mm;background:var(--pg);transform:rotate(45deg)}.ar ul>li:before{top:.82em}
+.row ol>li:before{content:counter(n) ".";color:var(--pa)}.ar ol>li:before{content:counter(n,arabic-indic) "."}
+.metaw{margin:0 0 7mm;padding:3mm 0 1mm;border-top:.7pt solid var(--pg);border-bottom:.7pt solid var(--pg)}
+.meta{font-size:9.5pt}.meta .ar{font-size:10.5pt;line-height:1.7}.ml{color:var(--pa);font-weight:600}.ml:after{content:":"}.ar .ml{font-weight:700}
+.toc{margin-bottom:8mm;break-inside:avoid}.toc ol{list-style:none;padding:0}
+.toc li{display:flex;gap:3mm;align-items:baseline;padding:.9mm 0;margin:0;border-bottom:.4pt dotted #b9c1cd}.toc ol>li:before{content:none}.toc li b{flex:none;min-width:5mm;color:var(--pg)}
+.toc .row h2{font-size:13pt}.toc .row h2.ar{font-size:14pt}
+.sec{margin-top:8mm}
+.h2r{padding-bottom:2.2mm;margin-bottom:4mm;break-after:avoid;border-bottom:.5pt solid var(--pl);background:linear-gradient(var(--pg),var(--pg)) left bottom/24mm 1.4pt no-repeat,linear-gradient(var(--pg),var(--pg)) right bottom/24mm 1.4pt no-repeat}
+.h2r>div{padding-bottom:0}
+.hd{display:flex;align-items:center;gap:3.5mm}
+.num{flex:none;display:inline-grid;place-items:center;min-width:8mm;height:8mm;border:.7pt solid var(--pg);border-radius:1.2mm;color:var(--pa);font:600 10.5pt/1 var(--fe)}.ar .num{font-family:var(--fa);font-size:11.5pt}
+.row h2{margin:0;font-size:14.5pt;font-weight:600;color:var(--pa);line-height:1.3}.row h2.ar{font-size:15.5pt;font-weight:700;line-height:1.5}
+.row h3{margin:1.5mm 0 0;font-size:11.5pt;font-weight:600;color:var(--pa)}.row h3.ar{font-size:13pt;font-weight:700;line-height:1.6}.h3r{break-after:avoid}
+.co{--k:var(--pa);--kb:#eef3f9;background:var(--kb);border-inline-start:2.2pt solid var(--k);padding:2.6mm 4mm;border-radius:1mm}
+.co b{display:block;color:var(--k);font-weight:700;margin-bottom:.6mm}.co p{margin:0;text-align:start}
+.k-warning{--k:#b4441c;--kb:#fdf2ec}.k-tip{--k:#2a7a52;--kb:#eef7f1}.k-definition{--k:#8a6d2f;--kb:#f8f3e7}.k-example{--k:#5b4b9a;--kb:#f2f0f9}
+.cap{break-after:avoid;font-size:10pt;color:var(--pm)}.cap>div{padding-bottom:1mm}.cap .ar{font-size:10pt;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin:0 0 5mm;font-size:10pt;line-height:1.4;border-top:1.2pt solid var(--pa);border-bottom:1.2pt solid var(--pa)}thead{display:table-header-group}
+th{background:var(--pa);color:#fff;text-align:start;padding:2.2mm 2.8mm;font-weight:600}th .ar{color:#fff;font-size:10.5pt;line-height:1.6}
+td{padding:2mm 2.8mm;border-bottom:.5pt solid #e1e5ec;vertical-align:top}tbody tr:nth-child(even) td{background:#f6f8fb}td .ar{font-size:10.5pt;line-height:1.7;margin-top:.6mm;color:#2a3f5e}
+.end{margin-top:10mm;color:var(--pm);font-size:9.5pt;break-inside:avoid}.end .ar{font-size:10pt;line-height:1.4}
+.pb{break-after:page}.btn input[type=checkbox]{margin-inline-end:6px;accent-color:var(--acc)}
+@media screen and (max-width:640px){.side .row{grid-template-columns:1fr}.side .row>.en{padding-right:0}.side .row>.ar{padding-left:0;border-left:0}.paper{padding:8mm 5mm}}
+@page{size:A4;margin:21mm 16mm 19mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt 'IBM Plex Sans',sans-serif;color:#8a93a3}}
+@media print{html,body{background:#fff;margin:0;padding:0}.chrome{display:none}.paper{box-shadow:none;border-radius:0;margin:0;padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.row,.co,tr,li{break-inside:avoid}}
 </style>
+<style id="pgstyle"></style>
 </head>
 <body>
-<a class="skip" href="#doc">انتقل إلى الملزمة</a>
-<div class="app">
-<aside class="panel">
-  <div>
-    <h1 class="brand">مترجم الملازم</h1>
-    <p class="sub">الصق ملف JSON الجاهز من الذكاء الاصطناعي، وتطلع لك ملزمة ثنائية اللغة بصيغة PDF.</p>
-  </div>
-
-  <section class="card" aria-labelledby="s1">
-    <h2 id="s1">1. انسخ البرومت</h2>
-    <p>أرفق الملزمة الإنجليزية مع البرومت وأرسلهم لأي ذكاء اصطناعي.</p>
-    <div class="row"><button id="copy"><i class="ph ph-copy"></i><span>نسخ البرومت</span></button></div>
-  </section>
-
-  <section class="card" aria-labelledby="s2">
-    <h2 id="s2">2. أضف الـ JSON</h2>
-    <p>إذا الرد طويل ونزل على أجزاء، أضف كل جزء بالترتيب.</p>
-    <textarea id="txt" dir="ltr" placeholder='{"title":{...},"blocks":[...]}' aria-label="نص JSON"></textarea>
-    <p class="err" id="err" role="alert"></p>
-    <div class="row">
-      <button id="add"><i class="ph ph-plus"></i><span>إضافة الجزء</span></button>
-      <label class="btn" tabindex="0" id="upl"><i class="ph ph-upload-simple"></i><span>رفع ملفات</span><input id="file" type="file" accept=".json,.txt,application/json" multiple hidden></label>
-      <button id="demo">جرّب مثال</button>
-    </div>
-    <div class="chips" id="chips"></div>
-  </section>
-
-  <section class="card" aria-labelledby="s3">
-    <h2 id="s3">3. التصدير</h2>
-    <span class="lbl">حجم الخط</span>
-    <div class="seg" id="seg"></div>
-    <button class="primary" id="pdf" disabled><i class="ph ph-file-pdf"></i><span>تصدير PDF</span></button>
-    <p>من نافذة الطباعة اختر «حفظ بصيغة PDF»، وأطفئ خيار «الرؤوس والتذييلات». ترقيم الصفحات يظهر تلقائياً في أسفل كل صفحة.</p>
-  </section>
-</aside>
-
-<main class="stage" id="stage"><article class="paper" id="doc" aria-live="polite"></article></main>
+<div class="chrome">
+<h1 class="t">محوّل المستندات ثنائي اللغة</h1>
+<p class="lead">عربي وإنجليزي في صفحة واحدة مرتبة، من JSON إلى PDF.</p>
+<section class="card">
+<h2>١. انسخ البرومبت</h2>
+<p class="hint">ألصقه في أي ذكاء اصطناعي مع ملفك العربي (نص أو صور أو PDF)، وهو يرجّع لك JSON.</p>
+<textarea id="prompt" dir="ltr" rows="8" readonly></textarea>
+<div class="bar"><button class="p" id="copy">نسخ البرومبت</button><span id="cs" class="ok"></span></div>
+</section>
+<section class="card">
+<h2>٢. ألصق الـ JSON</h2>
+<p class="hint">الصق النص مباشرة أو ارفع الملف. يظهر المستند تحت فوراً.</p>
+<textarea id="json" dir="ltr" rows="8" placeholder="ألصق هنا الـ JSON اللي رجّعه الذكاء الاصطناعي"></textarea>
+<div class="bar">
+<label class="btn">رفع ملف JSON<input type="file" id="file" accept=".json,.txt,application/json" hidden></label>
+<select id="layout" aria-label="طريقة العرض"><option value="side">عمودان: عربي | إنجليزي</option><option value="stack">إنجليزي ثم عربي تحته</option></select>
+<select id="font" aria-label="الخط"><option value="f-plex">الخط: IBM Plex</option><option value="f-cairo">الخط: Cairo</option></select><label class="btn"><input type="checkbox" id="toc" checked> فهرس المحتويات</label><button id="clear">مسح</button>
 </div>
-
-<script type="text/plain" id="prompt">You are a professional medical and veterinary translator and document formatter. I will attach an English handout. Translate it into clear Modern Standard Arabic, with simple wording that an Iraqi university student understands, and pair each English block with its Arabic translation.
-
-Rules:
-1. Copy the English text faithfully into "e". Put the Arabic translation into "a". Pair them one to one.
-2. In Arabic, keep every scientific term, drug name, abbreviation and unit in English next to the Arabic term on first use, in parentheses.
-3. Do not summarize, skip or add content. Keep the original order. Remove page numbers, headers, footers and watermarks.
-4. Output ONLY valid JSON. No markdown fences, no comments, no text before or after it.
-5. Schema: {"title":{"e":"","a":""},"meta":{"e":["grade or course","author","department","year"],"a":["","","",""]},"blocks":[...]}
-Send "title" and "meta" only in the first part, and only if the handout has a cover.
-Block types:
-{"t":"h1","e":"","a":""}  main section title (also h2 for sub section, h3 for small subheading)
-{"t":"p","e":"","a":""}  plain paragraph
-{"t":"chk","e":"","a":""}  key statement with a check mark
-{"t":"ul","x":[["English item","Arabic item"],["",""]]}  bullet list (also ol for numbered)
-{"t":"tbl","e":{"h":["col"],"r":[["cell"]]},"a":{"h":["عمود"],"r":[["خلية"]]}}
-{"t":"note","e":"","a":""}  boxed warning, tip or key point
-{"t":"fig","e":"caption","a":"caption"}  for a figure or image
-6. Inside text, use **bold** for emphasized terms. Use no other markup.
-7. If the output is too long for one reply, stop at a block boundary, close the JSON properly and send nothing else. When I write "continue", send the next part as a new JSON object with the same schema, without title and meta.</script>
-
+<div id="msg" role="status"></div>
+</section>
+<div class="bar" id="pdfhint" hidden><button class="p" onclick="window.print()">حفظ كـ PDF</button><span class="hint">من نافذة الطباعة اختر «حفظ كـ PDF» وأطفئ خيار «الرؤوس والتذييلات».</span></div>
+</div>
+<article id="paper" class="paper side" hidden></article>
 <script>
-const $=id=>document.getElementById(id);
-const parts=[];
-const SIZES=[['13px','صغير'],['15px','متوسط'],['17px','كبير']];
+const PROMPT=String.raw`ROLE
+You are a meticulous Arabic-to-English translator and document formatter. I will give you a source document in Arabic (plain text, a PDF, or scanned pages / images). Return the WHOLE document as ONE bilingual JSON object (Arabic + English) that my website turns into a polished PDF. Output the JSON only.
+
+STEP 1 - EXTRACTION (OCR)
+- If the source is an image or a scanned PDF, run OCR on every page and read it carefully. If it is text, use it directly.
+- Capture everything in reading order: titles, headings, paragraphs, lists, table cells, figure captions, labels inside figures, footnotes, boxed notes, and meaningful header or footer text. Skip only page numbers and repeated running headers.
+- Never summarize, shorten, merge or skip anything. If a word is truly unreadable, write [illegible] in both languages instead of guessing silently.
+- Fix obvious OCR errors (broken letters, wrong dots, split words) using context, without changing the author's meaning.
+
+STEP 2 - ARABIC FIELDS ("ar")
+- Arabic only. No English or other Latin-script words, abbreviations, acronyms or letters in any "ar" field. Replace every foreign term with its standard Arabic equivalent; if none exists, transliterate it into Arabic letters.
+- Stay faithful to the original wording. Use Arabic punctuation. Keep numbers exactly as in the source.
+
+STEP 3 - ENGLISH FIELDS ("en")
+- Accurate, natural, professional English that carries the full meaning of the matching "ar" text, sentence by sentence. Add nothing, drop nothing.
+- No Arabic characters in any "en" field. Keep names, numbers, dates, units, doses and technical terms exact, using the standard English term.
+- Keep the tone and register of the source (academic stays academic).
+
+STEP 4 - STRUCTURE (so the PDF comes out tidy)
+- Split the document into logical sections that follow the source. Each section gets a short heading.
+- Paragraphs: one idea each, ideally under 120 words. Never put a whole page in one block.
+- Use "list" for any enumeration or bullets ("ordered": true when numbered), "table" for tabular data (every row has exactly as many cells as headers; add a short "caption" when the source gives the table a title), "callout" for notes, warnings, tips, definitions and examples (pick the matching "kind"), "subheading" for minor headings.
+- Every "ar" and "en" pair must match 1:1 (same item, same order, same count). Never leave one side empty.
+- Use \n for a line break inside a string, never a real line break. No Markdown, HTML, emojis or decorative symbols inside strings.
+
+STEP 5 - OUTPUT FORMAT
+Return ONLY valid JSON: no code fences, no comments, no text before or after it. Double quotes only, escape inner quotes as \", no trailing commas. Use exactly this schema:
+
+{
+  "title": {"ar": "", "en": ""},
+  "subtitle": {"ar": "", "en": ""},
+  "meta": [ {"label": {"ar": "", "en": ""}, "value": {"ar": "", "en": ""}} ],
+  "sections": [
+    {
+      "heading": {"ar": "", "en": ""},
+      "blocks": [
+        {"type": "paragraph", "ar": "", "en": ""},
+        {"type": "subheading", "ar": "", "en": ""},
+        {"type": "list", "ordered": false, "items": [ {"ar": "", "en": ""} ]},
+        {"type": "table", "caption": {"ar": "", "en": ""}, "headers": [ {"ar": "", "en": ""} ], "rows": [ [ {"ar": "", "en": ""} ] ]},
+        {"type": "callout", "kind": "note", "label": {"ar": "", "en": ""}, "ar": "", "en": ""},
+        {"type": "page_break"}
+      ]
+    }
+  ]
+}
+
+"subtitle", "meta", "caption" and "label" are optional: omit them if the source has none. "kind" must be exactly one of: note, warning, tip, definition, example. Use "meta" for document details found in the source (course, institution, author, date, version). A purely numeric table cell may be a plain string instead of an {ar, en} pair.
+
+STEP 6 - SELF-CHECK BEFORE ANSWERING
+1) Nothing from the source is missing. 2) No Latin letters in any "ar" field. 3) No Arabic letters in any "en" field. 4) The JSON parses without errors. If the output is too long for one reply, stop at a complete section, add "part": 1 and "has_more": true at the top level, and I will reply "continue".`;
+const $=s=>document.querySelector(s),paper=$('#paper');
+$('#prompt').value=PROMPT;
+$('#copy').onclick=async()=>{const s=$('#cs');try{await navigator.clipboard.writeText(PROMPT);s.textContent='تم النسخ'}catch(e){try{$('#prompt').select();document.execCommand('copy');s.textContent='تم النسخ'}catch(e2){s.textContent='انسخ النص يدوياً'}}setTimeout(()=>s.textContent='',2500)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LAT=/([A-Za-z0-9][A-Za-z0-9 ,.'\/+%-]*[A-Za-z0-9%]|[A-Za-z0-9])/;
-const lat=t=>t.split(LAT).map((x,i)=>i%2?`<span class="lt" dir="ltr">${esc(x)}</span>`:esc(x)).join('');
-const fm=(s,f)=>String(s??'').split(/(\*\*.+?\*\*)/).map(p=>/^\*\*.+\*\*$/.test(p)?`<b>${f(p.slice(2,-2))}</b>`:f(p)).join('');
-const en=s=>fm(s,esc), ar=s=>fm(s,lat);
-const arr=x=>Array.isArray(x)?x:[];
-const row=(e,a,c,me,ma)=>`<div class="r ${c}"><div class="en">${me?`<i class="mk">${me}</i><span>${en(e)}</span>`:en(e)}</div><div class="ar" dir="rtl">${ma?`<i class="mk">${ma}</i><span>${ar(a)}</span>`:ar(a)}</div></div>`;
-const tb=(t,f)=>`<table><thead><tr>${arr(t&&t.h).map(c=>`<th>${f(c)}</th>`).join('')}</tr></thead><tbody>${arr(t&&t.r).map(r=>`<tr>${arr(r).map(c=>`<td>${f(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const R={
- h1:b=>row(b.e,b.a,'h1'),h2:b=>row(b.e,b.a,'h2'),h3:b=>row(b.e,b.a,'h3'),p:b=>row(b.e,b.a,'p'),
- chk:b=>row(b.e,b.a,'chk','✓','✓'),note:b=>row(b.e,b.a,'note'),fig:b=>row(b.e,b.a,'fig'),
- ul:b=>arr(b.x).map(i=>row(i[0],i[1],'li','•','▪')).join(''),
- ol:b=>arr(b.x).map((i,n)=>row(i[0],i[1],'li',n+1,n+1)).join(''),
- tbl:b=>`<div class="r"><div class="en">${tb(b.e,en)}</div><div class="ar" dir="rtl">${tb(b.a,ar)}</div></div>`
-};
-function cover(p){
- if(!p.title)return '';
- const m=(o,f)=>arr(o&&o.m).map((x,i,a)=>`<div class="${i==0?'m0':i==a.length-1&&a.length>2?'ml':'m'}">${f(x)}</div>`).join('');
- const T=p.title||{},M=p.meta||{};
- return `<header class="cover"><div class="cv en"><h2>${en(T.e)}</h2>${m({m:M.e},en)}</div><div class="cv ar" dir="rtl"><h2>${ar(T.a)}</h2>${m({m:M.a},ar)}</div></header><div class="cap">Bilingual study edition — English / Arabic • نسخة دراسية ثنائية اللغة — إنجليزي / عربي</div>`;
-}
-function parse(t){
- const a=t.indexOf('{'),z=t.lastIndexOf('}');
- if(a<0||z<a)throw'الرد لا يحتوي على JSON. انسخه كاملاً من أول { إلى آخر }.';
- let o;try{o=JSON.parse(t.slice(a,z+1))}catch(e){throw'تعذرت قراءة الـ JSON: '+e.message+'. اطلب من الذكاء الاصطناعي إعادة الإرسال بصيغة JSON فقط.'}
- if(!Array.isArray(o.blocks))throw'الملف لا يحتوي على حقل blocks. تأكد أنه يتبع الصيغة المطلوبة.';
- return o;
-}
-function fit(){const w=$('stage').clientWidth;$('doc').style.zoom=Math.min(1,w/794)}
-function render(){
- const blocks=parts.flatMap(p=>p.blocks),first=parts.find(p=>p.title);
- $('pdf').disabled=!blocks.length;
- $('chips').innerHTML=parts.map((p,i)=>`<div class="chip"><span>الجزء ${i+1} (${p.blocks.length} كتلة)</span><button data-i="${i}" aria-label="حذف الجزء ${i+1}"><i class="ph ph-x"></i></button></div>`).join('');
- $('doc').innerHTML=blocks.length?(first?cover(first):'')+blocks.map(b=>{try{return (R[b&&b.t]||R.p)(b)}catch(e){return ''}}).join(''):'<div class="empty"><i class="ph ph-file-text"></i><p>لا توجد ملزمة بعد. أضف ملف JSON من الخطوة الثانية وتظهر هنا مباشرة.</p></div>';
- fit();
-}
-function add(t){
- $('err').textContent='';
- try{parts.push(parse(t));render();return true}catch(x){$('err').textContent=String(x);return false}
-}
-$('add').onclick=()=>{const v=$('txt').value.trim();if(!v){$('err').textContent='الصق نص JSON أولاً.';return}if(add(v))$('txt').value=''};
-$('file').onchange=async e=>{
- const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
- for(const f of fs){if(!add(await f.text())){$('err').textContent=f.name+': '+$('err').textContent;break}}
- e.target.value='';
-};
-$('upl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){parts.splice(+b.dataset.i,1);render()}};
-$('demo').onclick=()=>{$('err').textContent='';parts.length=0;parts.push({
- title:{e:'VETERINARY ANAESTHESIA',a:'التخدير البيطري'},
- meta:{e:['4th Grade / Surgery','Dr. Sahar Mohammed Ibrahim','Department of Surgery and Theriogenology, Mosul University','2026–2027'],a:['المرحلة الرابعة / الجراحة','د. سحر محمد إبراهيم','فرع الجراحة وعلم التناسل البيطري، جامعة الموصل','2026–2027']},
- blocks:[
- {t:'h1',e:'Non-Barbiturate injectable anesthetic agents',a:'عوامل التخدير الحقنية غير الباربيتيورية'},
- {t:'ol',x:[['Steroid anaesthetics, e.g. alfaxalone and saffan','المخدرات الستيرويدية، مثل الألفاكسالون (Alfaxalone) والساففان (Saffan)'],['Hypnotics, such as propofol and chloral hydrates','المنوّمات، مثل البروبوفول (Propofol) وهيدرات الكلورال']]},
- {t:'h2',e:'Steroid anaesthetic agents',a:'عوامل التخدير الستيرويدية'},
- {t:'h3',e:'Definition and General Characteristics',a:'التعريف والخصائص العامة'},
- {t:'chk',e:'Steroid anesthetics are a group of neuroactive steroids that depress the **central nervous system (CNS)** mainly through GABAA receptors.',a:'المخدرات الستيرويدية مجموعة من الستيرويدات العصبية الفعالة تُحدث تثبيطاً للجهاز العصبي المركزي (**CNS**) عن طريق مستقبلات GABAA.'},
- {t:'ul',x:[['Sedation','التهدئة (Sedation)'],['Hypnosis','التنويم (Hypnosis)'],['Muscle relaxation','ارتخاء العضلات (Muscle relaxation)']]},
- {t:'note',e:'Steroid anesthetics should not be confused with therapeutic corticosteroids.',a:'لا ينبغي الخلط بين المخدرات الستيرويدية والكورتيكوستيرويدات العلاجية.'}
- ]});render()};
-$('copy').onclick=async()=>{
- const t=$('prompt').textContent.trim(),s=$('copy').querySelector('span');
- try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
- s.textContent='تم النسخ';setTimeout(()=>s.textContent='نسخ البرومت',2000);
-};
-$('seg').innerHTML=SIZES.map(([s,n],i)=>`<button data-s="${s}" aria-pressed="${i==1}">${n}</button>`).join('');
-$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.style.setProperty('--fs',b.dataset.s);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('pdf').onclick=()=>{const f=parts.find(p=>p.title),old=document.title;document.title=(f&&f.title&&f.title.e)||'Handout';window.print();document.title=old};
-addEventListener('resize',fit);
-render();
+const tx=s=>esc(s).replace(/\n/g,'<br>');
+const P=x=>(typeof x==='string'||typeof x==='number')?{ar:String(x),en:String(x)}:(x||{});
+const row=(en,ar,c='')=>`<div class="row ${c}"><div class="en" dir="ltr" lang="en">${en}</div><div class="ar" dir="rtl" lang="ar">${ar}</div></div>`;
+const cell=x=>{const p=P(x);return p.ar===p.en?`<div>${tx(p.en)}</div>`:`<div class="en" dir="ltr">${tx(p.en)}</div><div class="ar" dir="rtl">${tx(p.ar)}</div>`};
+const A=n=>n.toLocaleString('ar-EG'),K={note:['Note','ملاحظة'],warning:['Warning','تنبيه'],tip:['Tip','نصيحة'],definition:['Definition','تعريف'],example:['Example','مثال']};
+let tn=0;
+const q=s=>String(s||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\s+/g,' ');
+const B={
+paragraph:b=>row(`<p>${tx(b.en)}</p>`,`<p>${tx(b.ar)}</p>`),
+subheading:b=>row(`<h3>${tx(b.en)}</h3>`,`<h3 class="ar">${tx(b.ar)}</h3>`,'h3r'),
+list:b=>{const t=b.ordered?'ol':'ul',it=(b.items||[]).map(P),f=k=>`<${t}>${it.map(i=>`<li>${tx(i[k])}</li>`).join('')}</${t}>`;return row(f('en'),f('ar'))},
+table:b=>{let c='';const p=P(b.caption);if(p.en||p.ar){tn++;c=row(`<span class="ml">Table ${tn}</span> ${tx(p.en)}`,`<span class="ml">جدول ${A(tn)}</span> ${tx(p.ar)}`,'cap')}
+return c+`<table><thead><tr>${(b.headers||[]).map(x=>`<th>${cell(x)}</th>`).join('')}</tr></thead><tbody>${(b.rows||[]).map(r=>`<tr>${(r||[]).map(x=>`<td>${cell(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`},
+callout:b=>{const k=K[b.kind]?b.kind:'note',l=P(b.label),f=(i,x)=>`<div class="co k-${k}"><b>${tx(l[x]||K[k][i])}</b><p>${tx(b[x])}</p></div>`;return row(f(0,'en'),f(1,'ar'))},
+page_break:()=>'<div class="pb"></div>'};
+function render(d){
+tn=0;const T=P(d.title),S=P(d.subtitle),secs=d.sections||[];
+let h=`<header class="dh"><h1 dir="ltr">${tx(T.en)}</h1><h1 class="ar" dir="rtl">${tx(T.ar)}</h1><div class="orn"><i></i></div>${S.en||S.ar?`<p class="sub" dir="ltr">${tx(S.en)}</p><p class="sub ar" dir="rtl">${tx(S.ar)}</p>`:''}</header>`;
+const ms=(d.meta||[]).map(m=>{const l=P(m.label),v=P(m.value),f=k=>(l[k]?`<span class="ml">${tx(l[k])}</span> `:'')+tx(v[k]);return row(f('en'),f('ar'),'meta')}).join('');
+if(ms)h+=`<div class="metaw">${ms}</div>`;
+if($('#toc').checked&&secs.length>1){const li=k=>`<ol>${secs.map((s,j)=>`<li><b>${k==='ar'?A(j+1):j+1}</b><a href="#s${j+1}">${tx(P(s.heading)[k])}</a></li>`).join('')}</ol>`;
+h+=`<div class="toc">`+row(`<h2>Contents</h2>`,`<h2 class="ar">المحتويات</h2>`,'h2r')+row(li('en'),li('ar'))+`</div>`}
+let n=0;secs.forEach((s,j)=>{const g=P(s.heading),hd=(k,x)=>`<div class="hd"><span class="num">${k?A(j+1):j+1}</span><h2${k?' class="ar"':''}>${tx(x)}</h2></div>`;
+h+=`<section class="sec" id="s${j+1}">`+row(hd(0,g.en),hd(1,g.ar),'h2r');(s.blocks||[]).forEach(b=>{const f=B[b&&b.type];if(f){h+=f(b);n++}});h+='</section>'});
+h+=`<div class="end"><span>End of document</span><i></i><span class="ar" dir="rtl">نهاية المستند</span></div>`;
+const tt=[T.en,T.ar].filter(Boolean).map(q).join('   |   ');
+$('#pgstyle').textContent=tt?`@page{@top-center{content:"${tt}";font:9pt 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;color:#8a93a3}}@page :first{@top-center{content:none}}`:'';
+return[h,n]}
+function scan(o,w){if(Array.isArray(o))o.forEach(v=>scan(v,w));else if(o&&typeof o==='object')for(const k in o){const v=o[k];if(typeof v==='string'){if(k==='ar'&&/[A-Za-z]/.test(v))w.a.push(v);if(k==='en'&&/[\u0600-\u06FF]/.test(v))w.e.push(v)}else scan(v,w)}}
+function parse(t){t=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('ما لقيت JSON في النص.');return JSON.parse(t.slice(a,b+1))}
+const msg=(h,c)=>{const m=$('#msg');m.className=c||'';m.innerHTML=h};
+function run(){
+const t=$('#json').value;if(!t.trim()){paper.hidden=true;$('#pdfhint').hidden=true;msg('');return}
+try{const d=parse(t);if(!Array.isArray(d.sections))throw new Error('ينقص الحقل sections.');
+const[h,n]=render(d);paper.innerHTML=h;paper.hidden=false;$('#pdfhint').hidden=false;
+msg(`جاهز: ${d.sections.length} أقسام و${n} عنصر.`,'ok');
+const w={a:[],e:[]};scan(d,w);const sn=a=>esc(a[0].slice(0,50));
+if(w.a.length)$('#msg').insertAdjacentHTML('beforeend',`<div class="warn">${w.a.length} حقل عربي فيه أحرف لاتينية، مثل: ${sn(w.a)}</div>`);
+if(w.e.length)$('#msg').insertAdjacentHTML('beforeend',`<div class="warn">${w.e.length} حقل إنجليزي فيه أحرف عربية، مثل: ${sn(w.e)}</div>`)
+}catch(e){paper.hidden=true;$('#pdfhint').hidden=true;msg('الـ JSON فيه خطأ: '+esc(e.message),'err')}}
+let tm;$('#json').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,350)});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#json').value=r.result;run()};r.readAsText(f,'utf-8');e.target.value=''});
+const cls=()=>{paper.className='paper '+$('#layout').value+' '+$('#font').value};$('#layout').onchange=cls;$('#font').onchange=cls;
+$('#toc').onchange=run;
+$('#clear').onclick=()=>{$('#json').value='';run()};
 </script>
 </body>
 </html>
