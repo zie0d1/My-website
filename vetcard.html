@@ -53,6 +53,7 @@ h2{font-size:22px;font-weight:600;margin-bottom:12px}
 #toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;padding:10px 18px;border-radius:980px;background:var(--tx);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
 #sc{display:none}
+.tm{font-variant-numeric:tabular-nums;font-weight:600;font-size:20px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
 .chip{border:.5px solid var(--bd);background:var(--card);border-radius:980px;padding:6px 14px;cursor:pointer;white-space:nowrap;transition:background .2s}
 .chip span{color:var(--tx2);margin-inline-start:6px}
@@ -75,6 +76,7 @@ main{margin:0}#mb{display:grid}
 <div class="brand">بطاقات الأمراض</div>
 <button class="nv" data-a="go" data-p="lib"><i></i>المكتبة</button>
 <button class="nv" data-a="go" data-p="rv"><i></i>المراجعة</button>
+<button class="nv" data-a="go" data-p="ex"><i></i>الامتحان</button>
 <button class="nv" data-a="go" data-p="set"><i></i>الإعدادات</button>
 </aside>
 <div id="sc" data-a="menu"></div>
@@ -100,9 +102,10 @@ rv:sv('<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M8 3h8"/>'),
 set:sv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
 menu:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 moon:sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
-plus:sv('<path d="M12 5v14M5 12h14"/>')};
+plus:sv('<path d="M12 5v14M5 12h14"/>'),
+ex:sv('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/>')};
 const F=[['diagnosis','التشخيص'],['type','النوع'],['family','Family'],['genus','Genus'],['species','Species'],['gram','Gram'],['morphology','الشكل'],['notes','ملاحظات']];
-let db,S=[],view='lib',cur=null,rv=null,mode='new',done=new Set();
+let db,S=[],view='lib',cur=null,rv=null,mode='new',done=new Set(),ex=null,tmr;
 const U=new WeakMap(),url=b=>U.get(b)||(U.set(b,URL.createObjectURL(b)),U.get(b)),
 toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)},
 cfg=()=>({key:localStorage.dk||'',url:localStorage.du||'https://api.deepseek.com',model:localStorage.dm||'deepseek-chat'}),
@@ -205,7 +208,7 @@ chips=[['new','جديد',st.n],[1,'فهمتها',st.k[1]],[2,'متوسط',st.k[2
 top=st.t?`<div class="chips">${chips}</div><div class="bar"><span class="mu">المتبقي ${st.r}${nw?' من '+st.t:''} صورة، حوالي ${st.c} بطاقة</span><button class="btn s sm" data-a="reset">${nw?'جولة جديدة':'إعادة'}</button></div>`:'';
 if(!rv)return st.t?top+`<div class="card em"><b>${nw?'خلصت كل الصور':'خلصت هذا التصنيف'}</b><p class="mu">${nw?'شفت كل الصور مرة وحدة. ابدأ جولة جديدة إذا تريد تراجع من الأول.':'ما بقت صور بهذا التصنيف. غيّر التصنيف أو اضغط إعادة.'}</p><button class="btn" data-a="reset">${nw?'بدء جولة جديدة':'إعادة'}</button></div>`:`<div class="card em"><b>ما اكو بطاقات</b><p class="mu">أضف مرضاً وحدد صوره حتى تبدأ المراجعة.</p><button class="btn" data-a="go" data-p="lib">المكتبة</button></div>`;
 const i=rv.d.info;
-return top+`<div class="rv">${rv.sel.map((m,k)=>`<img src="${url(m.b)}" data-a="zoom" data-p="${k}">`).join('')}</div>`+(rv.show
+return top+`<div class="rv">${rv.sel.map((m,k)=>`<img src="${url(m.b)}" data-a="zoom" data-p="${m.id}">`).join('')}</div>`+(rv.show
 ?`<div class="card"><h2 dir="auto">${e(i.diagnosis)}</h2>${F.slice(1,7).filter(([k])=>i[k]).map(([k,l])=>`<div class="kv"><span class="mu">${l}</span><span dir="auto">${e(i[k])}</span></div>`).join('')}${i.notes?`<p class="nt" dir="auto">${e(i.notes)}</p>`:''}</div><div class="rt"><button class="btn s" style="color:#34c759" data-a="rate" data-p="1">فهمتها</button><button class="btn s" style="color:#ff9500" data-a="rate" data-p="2">متوسط</button><button class="btn s" style="color:#ff3b30" data-a="rate" data-p="3">صعب</button></div>`
 :`<div class="ctr"><button class="btn" data-a="show">إظهار الجواب</button></div>`)},
 vSet=()=>{const c=cfg();return `<div class="card"><label class="fl">DeepSeek API Key<input type="password" id="sk" dir="ltr" value="${e(c.key)}" placeholder="sk-..."></label>
@@ -214,6 +217,55 @@ vSet=()=>{const c=cfg();return `<div class="card"><label class="fl">DeepSeek API
 <button class="btn" data-a="saveset">حفظ</button><p class="mu" style="margin-top:12px">المفتاح يتخزن بالمتصفح عندك فقط.</p></div>
 <div class="card"><b>النسخ الاحتياطي</b><p class="mu" style="margin:6px 0 14px">كل شي يتحفظ تلقائياً على هذا الجهاز. للنقل لجهاز ثاني نزّل نسخة واستوردها هناك.</p><div class="bar" style="margin:0;justify-content:flex-start"><button class="btn" data-a="exp">تنزيل نسخة</button>${navigator.canShare?'<button class="btn s" data-a="shr">مشاركة</button>':''}<button class="btn s" data-a="imp">استيراد</button></div></div>`};
 
+const EF=[['diagnosis','اسم المرض'],['family','Family'],['genus','Genus'],['species','اسم البكتيريا (Species)'],['gram','Gram (+ / -)']],
+XF=[['type','النوع'],['morphology','الشكل'],['notes','ملاحظات']],EXM=120000;
+const nm=(k,s)=>{s=String(s||'').trim().toLowerCase();if(k==='gram')return/^(\+|pos)/.test(s)?'positive':/^(-|neg)/.test(s)?'negative':s;return s.replace(/[^\p{L}\p{N}]+/gu,' ').trim()};
+function tick(){clearInterval(tmr);tmr=setInterval(()=>{
+if(!ex||ex.done){clearInterval(tmr);return}
+const sec=Math.max(0,Math.ceil((ex.end-Date.now())/1000)),t=$('#tm');
+if(t){t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');t.style.color=sec<=20?'#ff3b30':''}
+if(sec<=0)A.exnext()},500)}
+function finish(){ex.done=true;clearInterval(tmr);grade()}
+async function grade(){
+const E=ex,c=cfg(),pay=[];
+E.grading=true;E.ai=false;E.err='';
+E.items.forEach((it,n)=>{const f={};EF.forEach(([k])=>{const cor=it.d.info[k],ans=(it.ans[k]||'').trim();if(cor&&ans)f[k]={correct:cor,answer:ans}});if(Object.keys(f).length)pay.push({n,fields:f})});
+try{
+if(!pay.length)throw new Error('none');
+if(!c.key)throw new Error('nokey');
+const r=await fetch(c.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.key},
+body:JSON.stringify({model:c.model,response_format:{type:'json_object'},temperature:0,messages:[
+{role:'system',content:'You grade a veterinary disease and microbiology exam. For each item and field you get the correct answer and the student answer. Decide whether the student answer deserves credit: accept synonyms, common names, abbreviations (e.g. S. aureus), minor spelling mistakes, singular or plural, capitalization; for gram accept + / - / pos / neg / positive / negative. Reject answers that name a different disease, organism or taxon. Return JSON only: {"items":[{"n":<n>,"fields":{"<field>":{"ok":true or false,"why":"<at most 8 words in Arabic>"}}}]} covering every field given.'},
+{role:'user',content:JSON.stringify(pay)}]})});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const j=JSON.parse((await r.json()).choices[0].message.content);
+(j.items||[]).forEach(o=>{if(E.items[o.n])E.items[o.n].v=o.fields||{}});
+E.ai=true
+}catch(x){console.error(x);E.err=x.message}
+E.grading=false;if(ex===E&&view==='ex')render()}
+function vEx(){
+const ds=S.filter(d=>d.imgs.some(i=>i.on));
+if(!ex)return `<div class="card em"><b>وضع الامتحان</b><p class="mu">${ds.length} مرض، لكل مرض 3 صور ودقيقتين للكتابة (حوالي ${ds.length*2} دقيقة). تكتب اسم المرض، Family، Genus، اسم البكتيريا، وGram. بعد ما تخلص الذكاء الاصطناعي يصحح إجاباتك وتشوف الصحيح.</p><button class="btn" data-a="exstart"${ds.length?'':' disabled'}>بدء الامتحان</button></div>`;
+const imgs=m=>`<div class="rv">${m.map(x=>`<img src="${url(x.b)}" data-a="zoom" data-p="${x.id}">`).join('')}</div>`;
+if(!ex.done){
+const it=ex.items[ex.i],n=ex.items.length,sec=Math.max(0,Math.ceil((ex.end-Date.now())/1000));
+return `<div class="bar"><span class="mu">المرض ${ex.i+1} من ${n}</span><span class="tm" id="tm">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span><button class="btn s sm" data-a="exend">إنهاء</button></div>${imgs(it.sel)}<div class="card">${EF.map(([k,l])=>`<label class="fl">${l}<input dir="auto" data-x="${k}" value="${e(it.ans[k])}"></label>`).join('')}</div><div class="ctr"><button class="btn" data-a="exnext">${ex.i<n-1?'المرض التالي':'إنهاء الامتحان'}</button></div>`}
+if(ex.grading)return `<div class="card em"><b>جاري التصحيح بالذكاء الاصطناعي...</b><p class="mu">لحظات وتطلع النتيجة.</p></div>`;
+let g=0,t=0;
+const body=ex.items.map(it=>{
+let g1=0,t1=0;const i=it.d.info,rows=EF.map(([k,l])=>{
+const cor=i[k]||'',ans=it.ans[k]||'';
+if(!cor&&!ans)return '';
+let good=false,why='';
+if(cor){t1++;const v=it.v&&it.v[k];
+if(v){good=!!v.ok;why=v.why||''}else{const a=nm(k,ans),c=nm(k,cor);good=!!a&&(a===c||(a.length>2&&(c.includes(a)||a.includes(c))))}
+if(good)g1++}
+return `<div class="kv"><span class="mu">${l}</span><span dir="auto"><b style="color:${!cor?'inherit':good?'#34c759':'#ff3b30'}">${!cor?'':good?'✓ ':'✗ '}${e(ans||'—')}</b>${good||!cor?'':`<br><span class="mu">الصحيح: ${e(cor)}</span>`}${why?`<br><span class="mu">${e(why)}</span>`:''}</span></div>`}).join(''),
+ext=XF.filter(([k])=>i[k]).map(([k,l])=>`<div class="kv"><span class="mu">${l}</span><span dir="auto">${e(i[k])}</span></div>`).join('');
+g+=g1;t+=t1;
+return `<div class="card"><div class="hd"><h2 dir="auto" style="margin:0">${e(i.diagnosis)}</h2><span class="mu">${g1} من ${t1}</span></div>${imgs(it.sel)}${rows}${ext?`<p class="mu" style="margin:14px 0 4px">معلومات إضافية</p>${ext}`:''}</div>`}).join(''),
+note=ex.ai?'تم التصحيح بالذكاء الاصطناعي':ex.err==='none'?'':`تصحيح محلي (${ex.err==='nokey'?'أضف مفتاح DeepSeek حتى يصير التصحيح بالذكاء الاصطناعي':'فشل الاتصال بالذكاء الاصطناعي'})`;
+return `<div class="card em"><b>النتيجة: ${g} من ${t}</b>${note?`<p class="mu">${note}</p>`:''}${!ex.ai&&ex.err&&ex.err!=='none'?'<button class="btn s" data-a="regrade">إعادة التصحيح بالذكاء الاصطناعي</button>':''}<button class="btn s" data-a="exreset">امتحان جديد</button></div>`+body}
 function nextCard(){
 const pool=S.filter(d=>d.imgs.some(avail));
 if(!pool.length){rv=null;return}
@@ -222,8 +274,8 @@ rv={d,sel:shuf(d.imgs.filter(avail)).slice(0,3),show:false}}
 function render(keep){
 const y=scrollY;
 document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.p===(view==='edit'?'lib':view)));
-$('#t').textContent={lib:'المكتبة',rv:'المراجعة',set:'الإعدادات',edit:'تعديل المرض'}[view];
-$('#app').innerHTML=({lib:vLib,rv:vRv,set:vSet,edit:vEdit})[view]();
+$('#t').textContent={lib:'المكتبة',rv:'المراجعة',ex:'الامتحان',set:'الإعدادات',edit:'تعديل المرض'}[view];
+$('#app').innerHTML=({lib:vLib,rv:vRv,ex:vEx,set:vSet,edit:vEdit})[view]();
 scrollTo(0,keep?y:0)}
 function go(v){view=v;if(v==='rv')nextCard();$('#sb').classList.remove('open');$('#sc').classList.remove('open');render()}
 
@@ -241,20 +293,26 @@ rmoff:()=>{cur.imgs=cur.imgs.filter(i=>i.on);save(cur);render(1)},
 addimg:()=>$('#fi').click(),
 ana:()=>analyze([cur]),
 anaall:()=>{const l=S.filter(d=>!d.done);l.length?analyze(l):toast('كل الأمراض محللة')},
-zoom:p=>{$('#lb img').src=url(rv.sel[p].b);$('#lb').classList.add('on')},
+zoom:p=>{const m=S.flatMap(d=>d.imgs).find(i=>i.id===p);if(!m)return;$('#lb img').src=url(m.b);$('#lb').classList.add('on')},
 unzoom:()=>$('#lb').classList.remove('on'),
 exp:async()=>{toast('جاري التجهيز...');const a=document.createElement('a');a.href=URL.createObjectURL(await pack());a.download='vet-cards-backup.json';a.click();toast('تم التنزيل')},
 shr:async()=>{try{await navigator.share({files:[new File([await pack()],'vet-cards-backup.json',{type:'application/json'})]})}catch(x){if(x.name!=='AbortError')A.exp()}},
 imp:()=>$('#fim').click(),
 del:async()=>{if(!confirm('حذف هذا المرض نهائياً؟'))return;await del(cur.id);S=S.filter(d=>d!==cur);go('lib')},
 show:()=>{rv.show=true;render(1)},
+exstart:()=>{const ds=shuf(S.filter(d=>d.imgs.some(i=>i.on)));if(!ds.length){toast('أضف أمراض وحدد صورها أولاً');return}
+ex={items:ds.map(d=>({d,sel:shuf(d.imgs.filter(i=>i.on)).slice(0,3),ans:{}})),i:0,end:Date.now()+EXM,done:false};tick();render()},
+exnext:()=>{if(!ex||ex.done)return;if(ex.i<ex.items.length-1){ex.i++;ex.end=Date.now()+EXM}else finish();if(view==='ex')render()},
+exend:()=>{if(confirm('إنهاء الامتحان الآن وعرض الإجابات؟')){finish();render()}},
+exreset:()=>{ex=null;render()},
+regrade:()=>{ex.grading=true;render();grade()},
 rate:async p=>{rv.sel.forEach(i=>{i.lv=+p;i.seen=1;done.add(i.id)});await save(rv.d);nextCard();render()},
 mode:p=>{mode=p==='new'?'new':+p;done.clear();nextCard();render()},
 reset:()=>{if(mode==='new'){if(!confirm('بدء جولة جديدة؟ كل الصور ترجع تطلع من الأول، والتصنيفات تبقى محفوظة.'))return;S.forEach(d=>{d.imgs.forEach(i=>delete i.seen);save(d)})}done.clear();nextCard();render()},
 dedup:async()=>{const keep=new Set(await dedupe(cur.imgs.map(i=>i.b))),n=cur.imgs.length;cur.imgs=cur.imgs.filter(i=>keep.has(i.b));await save(cur);toast('انحذف '+(n-cur.imgs.length)+' صورة مكررة');render(1)},
 saveset:()=>{localStorage.dk=$('#sk').value.trim();localStorage.du=$('#su').value.trim()||'https://api.deepseek.com';localStorage.dm=$('#sm').value.trim()||'deepseek-chat';toast('تم الحفظ')}};
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(t)A[t.dataset.a](t.dataset.p)});
-document.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k&&cur)cur.info[k]=ev.target.value});
+document.addEventListener('input',ev=>{const t=ev.target,k=t.dataset.k;if(k&&cur)cur.info[k]=t.value;if(t.dataset.x&&ex)ex.items[ex.i].ans[t.dataset.x]=t.value});
 document.addEventListener('change',ev=>{if(ev.target.dataset.k&&cur)save(cur)});
 $('#f').onchange=ev=>{add([...ev.target.files]);ev.target.value=''};
 $('#fi').onchange=async ev=>{
