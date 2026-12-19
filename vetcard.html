@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بطاقات الأمراض</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--tx2:#6e6e73;--ac:#0071e3;--bd:rgba(0,0,0,.1);--fill:rgba(0,0,0,.05);--nav:rgba(245,245,247,.72);color-scheme:light}
+html[data-theme=dark]{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--tx2:#98989d;--ac:#0a84ff;--bd:rgba(255,255,255,.14);--fill:rgba(255,255,255,.08);--nav:rgba(0,0,0,.72);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 'IBM Plex Sans Arabic',Inter,-apple-system,'SF Pro Text',sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+#sb{position:fixed;inset-block:0;inset-inline-start:0;width:248px;padding:14px;background:var(--card);border-inline-end:.5px solid var(--bd);z-index:30;display:flex;flex-direction:column;gap:4px;transition:transform .2s}
+.brand{font-weight:600;font-size:17px;padding:10px 8px 16px}
+.nv{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 8px;border:0;border-radius:10px;background:none;width:100%;text-align:start;cursor:pointer;transition:background .2s}
+.nv:hover{background:var(--fill)}
+.nv i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill)}
+.nv.on{background:var(--ac);color:#fff}.nv.on i{background:rgba(255,255,255,.2)}
+main{margin-inline-start:248px}
+header{position:sticky;top:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--nav);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid var(--bd);z-index:20}
+header b{flex:1;font-weight:600}
+.ib{width:34px;height:34px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.ib:hover{background:var(--fill)}
+#mb{display:none}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:700px;margin:0 auto;padding:24px 16px 80px}
+.card{background:var(--card);border:.5px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:12px}
+.btn{border:0;border-radius:980px;padding:9px 18px;background:var(--ac);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .2s}
+.btn:hover{opacity:.85}.btn:disabled{opacity:.5}
+.btn.s{background:var(--fill);color:var(--tx)}.btn.d{color:#ff3b30}.btn.sm{padding:4px 12px;font-size:13px}
+.bar{display:flex;gap:8px;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+.mu{color:var(--tx2);font-size:13px}
+.it{display:flex;gap:14px;align-items:center;cursor:pointer;transition:background .2s}
+.it:hover{background:var(--fill)}
+.it img,.ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--fill)}
+.em{text-align:center;display:grid;gap:10px;justify-items:center;padding:40px 20px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;outline:3px solid var(--ac);outline-offset:-3px;transition:opacity .2s}
+.g img.off{opacity:.3;outline-color:transparent}
+.fl{display:grid;gap:4px;margin-bottom:14px;font-size:13px;color:var(--tx2)}
+.fl input,.fl textarea{border:.5px solid var(--bd);border-radius:10px;padding:9px 12px;background:var(--fill);font-size:15px;color:var(--tx);outline:none;resize:vertical}
+.fl input:focus,.fl textarea:focus{border-color:var(--ac)}
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.rv img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--card);border:.5px solid var(--bd);border-radius:18px}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid var(--bd)}
+.nt{margin-top:12px;color:var(--tx2);white-space:pre-wrap}
+.ctr{display:flex;justify-content:center}
+#toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;padding:10px 18px;border-radius:980px;background:var(--tx);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+#sc{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.chip{border:.5px solid var(--bd);background:var(--card);border-radius:980px;padding:6px 14px;cursor:pointer;white-space:nowrap;transition:background .2s}
+.chip span{color:var(--tx2);margin-inline-start:6px}
+.chip.on{background:var(--ac);color:#fff;border-color:transparent}.chip.on span{color:rgba(255,255,255,.8)}
+.rt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rt .btn{justify-content:center;font-weight:500}
+.rv img{cursor:zoom-in}
+#lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;place-items:center;padding:16px;cursor:zoom-out}
+#lb.on{display:grid}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+@media(max-width:800px){
+main{margin:0}#mb{display:grid}
+#sb{transform:translateX(100%)}#sb.open{transform:none}
+#sc.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:25}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="sb">
+<div class="brand">بطاقات الأمراض</div>
+<button class="nv" data-a="go" data-p="lib"><i></i>المكتبة</button>
+<button class="nv" data-a="go" data-p="rv"><i></i>المراجعة</button>
+<button class="nv" data-a="go" data-p="set"><i></i>الإعدادات</button>
+</aside>
+<div id="sc" data-a="menu"></div>
+<main>
+<header>
+<button class="ib" id="mb" data-a="menu" aria-label="القائمة"></button>
+<b id="t"></b>
+<button class="ib" data-a="theme" aria-label="الوضع الداكن" id="th"></button>
+</header>
+<div class="wrap" id="app"></div>
+</main>
+<input type="file" id="f" multiple accept=".pdf,.pptx" hidden>
+<input type="file" id="fi" multiple accept="image/*" hidden>
+<div id="toast"></div>
+<div id="lb" data-a="unzoom"><img alt=""></div>
+<input type="file" id="fim" accept=".json" hidden>
+<script>
+const $=s=>document.querySelector(s),
+e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+sv=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,
+I={lib:sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+rv:sv('<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M8 3h8"/>'),
+set:sv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+menu:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+moon:sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+plus:sv('<path d="M12 5v14M5 12h14"/>')};
+const F=[['diagnosis','التشخيص'],['type','النوع'],['family','Family'],['genus','Genus'],['species','Species'],['gram','Gram'],['morphology','الشكل'],['notes','ملاحظات']];
+let db,S=[],view='lib',cur=null,rv=null,mode='new',done=new Set();
+const U=new WeakMap(),url=b=>U.get(b)||(U.set(b,URL.createObjectURL(b)),U.get(b)),
+toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)},
+cfg=()=>({key:localStorage.dk||'',url:localStorage.du||'https://api.deepseek.com',model:localStorage.dm||'deepseek-chat'}),
+shuf=a=>[...a].sort(()=>Math.random()-.5),
+uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function dedupe(bs){
+const seen=new Set(),out=[];
+for(const b of bs){
+const u=new Uint8Array(await b.arrayBuffer());let h=2166136261;
+for(let k=0;k<u.length;k+=3){h^=u[k];h=Math.imul(h,16777619)}
+const key=u.length+':'+(h>>>0);
+if(!seen.has(key)){seen.add(key);out.push(b)}}
+return out}
+const avail=i=>i.on&&(mode==='new'?!i.seen:i.lv===mode&&!done.has(i.id));
+function stats(){let t=0,r=0,c=0,n=0;const k=[0,0,0,0];
+S.forEach(d=>{let u=0;d.imgs.forEach(i=>{if(!i.on)return;t++;if(!i.seen)n++;if(i.lv)k[i.lv]++;if(avail(i))u++});r+=u;c+=Math.ceil(u/3)});
+return{t,r,c,n,k}}
+
+/* storage */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('vetcards',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no}),
+tx=(m,f)=>new Promise((ok,no)=>{const t=db.transaction('d',m),q=f(t.objectStore('d'));t.oncomplete=()=>ok(q&&q.result);t.onerror=no}),
+save=d=>tx('readwrite',s=>s.put(d)),del=id=>tx('readwrite',s=>s.delete(id));
+
+/* extraction */
+async function pptx(buf){
+const z=await JSZip.loadAsync(buf),names=Object.keys(z.files);
+const slides=names.filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]);
+let text='';
+for(const n of slides){const x=await z.file(n).async('string');text+=[...x.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m=>m[1]).join(' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')+'\n'}
+const imgs=[];
+for(const n of names.filter(n=>/^ppt\/media\/.+\.(png|jpe?g|gif|webp)$/i.test(n))){
+const b=await z.file(n).async('blob');
+if(b.size>8000)imgs.push(new Blob([b],{type:'image/'+n.match(/\w+$/)[0].toLowerCase().replace('jpg','jpeg')}))}
+return{text,imgs}}
+
+async function pdf(buf){
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const d=await pdfjsLib.getDocument({data:buf}).promise;let text='';const imgs=[];
+for(let p=1;p<=d.numPages;p++){
+const pg=await d.getPage(p);
+text+=(await pg.getTextContent()).items.map(i=>i.str).join(' ')+'\n';
+const ops=await pg.getOperatorList(),seen=new Set();
+for(let i=0;i<ops.fnArray.length;i++){
+if(ops.fnArray[i]!==pdfjsLib.OPS.paintImageXObject)continue;
+const n=ops.argsArray[i][0];if(seen.has(n))continue;seen.add(n);
+const im=await new Promise(r=>pg.objs.get(n,r));
+if(!im||im.width<80||im.height<80)continue;
+const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+if(im.bitmap)x.drawImage(im.bitmap,0,0);
+else if(im.kind===2||im.kind===3){
+const o=x.createImageData(im.width,im.height),s=im.data,t=o.data;
+if(im.kind===3)t.set(s);else for(let a=0,b=0;a<s.length;a+=3,b+=4){t[b]=s[a];t[b+1]=s[a+1];t[b+2]=s[a+2];t[b+3]=255}
+x.putImageData(o,0,0)}else continue;
+imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.88)))}}
+return{text,imgs}}
+
+async function add(files){
+for(const f of files){
+toast('جاري قراءة '+f.name);
+try{
+const buf=await f.arrayBuffer(),r=/\.pdf$/i.test(f.name)?await pdf(buf):await pptx(buf);
+const d={id:Date.now()+Math.random().toString(36).slice(2),file:f.name,text:r.text.slice(0,30000),imgs:(await dedupe(r.imgs)).map(b=>({id:uid(),b,on:true})),info:{diagnosis:f.name.replace(/\.\w+$/,'')}};
+await save(d);S.push(d);render()
+}catch(x){console.error(x);toast('فشلت قراءة '+f.name)}}
+toast('تمت الإضافة')}
+
+/* DeepSeek */
+async function run(d){
+const c=cfg();
+const r=await fetch(c.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.key},
+body:JSON.stringify({model:c.model,response_format:{type:'json_object'},temperature:.2,messages:[
+{role:'system',content:'You are a veterinary medicine assistant. From the lecture text about ONE disease, return JSON only with keys: diagnosis (disease name), type (bacteria|virus|parasite|fungus|other), family, genus, species, gram ("positive" or "negative" for bacteria, otherwise ""), morphology (shape and key features of the causative agent), notes (at most 3 short lines: hosts, key signs, key lesions). Use English medical terms. Use "" when unknown. Do not invent facts.'},
+{role:'user',content:d.text}]})});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const j=JSON.parse((await r.json()).choices[0].message.content);
+d.info={...d.info,...j};d.done=1;await save(d)}
+async function analyze(list){
+if(!cfg().key){toast('أضف مفتاح DeepSeek من الإعدادات أولاً');go('set');return}
+list=list.filter(d=>d.text.trim());
+if(!list.length){toast('ما اكو نص حتى يتحلل');return}
+let ok=0,bad=0;
+for(const d of list){
+toast(`جاري التحليل ${ok+bad+1} من ${list.length}`);
+try{await run(d);ok++;render(1)}
+catch(x){console.error(x);bad++;if(list.length===1||/40[123]/.test(x.message)){toast('فشل التحليل: '+x.message+' (إذا CORS غيّر Base URL في الإعدادات)');return}}}
+toast(`تم تحليل ${ok}`+(bad?` وفشل ${bad}`:''))}
+
+/* views */
+const vLib=()=>`<div class="bar"><button class="btn" data-a="pick">${I.plus} إضافة ملفات</button>${S.length?'<button class="btn s" data-a="anaall">تحليل الكل</button>':''}</div>`+(S.length?S.map(d=>{
+const on=d.imgs.filter(i=>i.on).length,f=d.imgs[0],i=d.info;
+return `<div class="card it" data-a="open" data-p="${d.id}">${f?`<img src="${url(f.b)}">`:'<div class="ph"></div>'}<div><b dir="auto">${e(i.diagnosis)}</b><div class="mu" dir="auto">${e([i.family,i.genus].filter(Boolean).join('، ')||d.file)}</div><div class="mu">${on} من ${d.imgs.length} صورة</div></div></div>`}).join('')
+:`<div class="card em"><b>ما اكو أمراض بعد</b><p class="mu">ارفع ملف PDF أو PowerPoint. كل ملف يمثل مرضاً واحداً.</p><button class="btn" data-a="pick">اختيار ملفات</button></div>`),
+vEdit=()=>{const d=cur;return `<div class="bar"><button class="btn s" data-a="go" data-p="lib">رجوع</button><button class="btn" data-a="ana">تحليل بالذكاء الاصطناعي</button></div>
+<div class="card"><div class="hd"><b>الصور (${d.imgs.filter(i=>i.on).length} من ${d.imgs.length})</b><span><button class="btn s sm" data-a="all">الكل</button> <button class="btn s sm" data-a="none">لا شي</button> <button class="btn s sm" data-a="addimg">إضافة</button> <button class="btn s sm" data-a="rmoff">حذف غير المحدد</button> <button class="btn s sm" data-a="dedup">إزالة المكرر</button></span></div><div class="g">${d.imgs.map((m,i)=>`<img class="${m.on?'':'off'}" src="${url(m.b)}" data-a="tog" data-p="${i}">`).join('')}</div></div>
+<div class="card">${F.map(([k,l])=>`<label class="fl">${l}${k==='notes'?`<textarea rows="3" dir="auto" data-k="${k}">${e(d.info[k])}</textarea>`:`<input dir="auto" data-k="${k}" value="${e(d.info[k])}">`}</label>`).join('')}</div>
+<button class="btn s d" data-a="del">حذف المرض</button>`},
+vRv=()=>{
+const st=stats(),nw=mode==='new',
+chips=[['new','جديد',st.n],[1,'فهمتها',st.k[1]],[2,'متوسط',st.k[2]],[3,'صعب',st.k[3]]].map(([m,l,n])=>`<button class="chip${mode===m?' on':''}" data-a="mode" data-p="${m}">${l}<span>${n}</span></button>`).join(''),
+top=st.t?`<div class="chips">${chips}</div><div class="bar"><span class="mu">المتبقي ${st.r}${nw?' من '+st.t:''} صورة، حوالي ${st.c} بطاقة</span><button class="btn s sm" data-a="reset">${nw?'جولة جديدة':'إعادة'}</button></div>`:'';
+if(!rv)return st.t?top+`<div class="card em"><b>${nw?'خلصت كل الصور':'خلصت هذا التصنيف'}</b><p class="mu">${nw?'شفت كل الصور مرة وحدة. ابدأ جولة جديدة إذا تريد تراجع من الأول.':'ما بقت صور بهذا التصنيف. غيّر التصنيف أو اضغط إعادة.'}</p><button class="btn" data-a="reset">${nw?'بدء جولة جديدة':'إعادة'}</button></div>`:`<div class="card em"><b>ما اكو بطاقات</b><p class="mu">أضف مرضاً وحدد صوره حتى تبدأ المراجعة.</p><button class="btn" data-a="go" data-p="lib">المكتبة</button></div>`;
+const i=rv.d.info;
+return top+`<div class="rv">${rv.sel.map((m,k)=>`<img src="${url(m.b)}" data-a="zoom" data-p="${k}">`).join('')}</div>`+(rv.show
+?`<div class="card"><h2 dir="auto">${e(i.diagnosis)}</h2>${F.slice(1,7).filter(([k])=>i[k]).map(([k,l])=>`<div class="kv"><span class="mu">${l}</span><span dir="auto">${e(i[k])}</span></div>`).join('')}${i.notes?`<p class="nt" dir="auto">${e(i.notes)}</p>`:''}</div><div class="rt"><button class="btn s" style="color:#34c759" data-a="rate" data-p="1">فهمتها</button><button class="btn s" style="color:#ff9500" data-a="rate" data-p="2">متوسط</button><button class="btn s" style="color:#ff3b30" data-a="rate" data-p="3">صعب</button></div>`
+:`<div class="ctr"><button class="btn" data-a="show">إظهار الجواب</button></div>`)},
+vSet=()=>{const c=cfg();return `<div class="card"><label class="fl">DeepSeek API Key<input type="password" id="sk" dir="ltr" value="${e(c.key)}" placeholder="sk-..."></label>
+<label class="fl">Base URL<input id="su" dir="ltr" value="${e(c.url)}"></label>
+<label class="fl">Model<input id="sm" dir="ltr" value="${e(c.model)}"></label>
+<button class="btn" data-a="saveset">حفظ</button><p class="mu" style="margin-top:12px">المفتاح يتخزن بالمتصفح عندك فقط.</p></div>
+<div class="card"><b>النسخ الاحتياطي</b><p class="mu" style="margin:6px 0 14px">كل شي يتحفظ تلقائياً على هذا الجهاز. للنقل لجهاز ثاني نزّل نسخة واستوردها هناك.</p><div class="bar" style="margin:0;justify-content:flex-start"><button class="btn" data-a="exp">تنزيل نسخة</button>${navigator.canShare?'<button class="btn s" data-a="shr">مشاركة</button>':''}<button class="btn s" data-a="imp">استيراد</button></div></div>`};
+
+function nextCard(){
+const pool=S.filter(d=>d.imgs.some(avail));
+if(!pool.length){rv=null;return}
+const d=pool[Math.random()*pool.length|0];
+rv={d,sel:shuf(d.imgs.filter(avail)).slice(0,3),show:false}}
+function render(keep){
+const y=scrollY;
+document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.p===(view==='edit'?'lib':view)));
+$('#t').textContent={lib:'المكتبة',rv:'المراجعة',set:'الإعدادات',edit:'تعديل المرض'}[view];
+$('#app').innerHTML=({lib:vLib,rv:vRv,set:vSet,edit:vEdit})[view]();
+scrollTo(0,keep?y:0)}
+function go(v){view=v;if(v==='rv')nextCard();$('#sb').classList.remove('open');$('#sc').classList.remove('open');render()}
+
+/* events */
+const A={
+go:p=>go(p),
+menu:()=>{$('#sb').classList.toggle('open');$('#sc').classList.toggle('open')},
+theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=localStorage.th=t},
+pick:()=>$('#f').click(),
+open:p=>{cur=S.find(d=>d.id===p);view='edit';render()},
+tog:p=>{cur.imgs[p].on=!cur.imgs[p].on;save(cur);render(1)},
+all:()=>{cur.imgs.forEach(i=>i.on=true);save(cur);render(1)},
+none:()=>{cur.imgs.forEach(i=>i.on=false);save(cur);render(1)},
+rmoff:()=>{cur.imgs=cur.imgs.filter(i=>i.on);save(cur);render(1)},
+addimg:()=>$('#fi').click(),
+ana:()=>analyze([cur]),
+anaall:()=>{const l=S.filter(d=>!d.done);l.length?analyze(l):toast('كل الأمراض محللة')},
+zoom:p=>{$('#lb img').src=url(rv.sel[p].b);$('#lb').classList.add('on')},
+unzoom:()=>$('#lb').classList.remove('on'),
+exp:async()=>{toast('جاري التجهيز...');const a=document.createElement('a');a.href=URL.createObjectURL(await pack());a.download='vet-cards-backup.json';a.click();toast('تم التنزيل')},
+shr:async()=>{try{await navigator.share({files:[new File([await pack()],'vet-cards-backup.json',{type:'application/json'})]})}catch(x){if(x.name!=='AbortError')A.exp()}},
+imp:()=>$('#fim').click(),
+del:async()=>{if(!confirm('حذف هذا المرض نهائياً؟'))return;await del(cur.id);S=S.filter(d=>d!==cur);go('lib')},
+show:()=>{rv.show=true;render(1)},
+rate:async p=>{rv.sel.forEach(i=>{i.lv=+p;i.seen=1;done.add(i.id)});await save(rv.d);nextCard();render()},
+mode:p=>{mode=p==='new'?'new':+p;done.clear();nextCard();render()},
+reset:()=>{if(mode==='new'){if(!confirm('بدء جولة جديدة؟ كل الصور ترجع تطلع من الأول، والتصنيفات تبقى محفوظة.'))return;S.forEach(d=>{d.imgs.forEach(i=>delete i.seen);save(d)})}done.clear();nextCard();render()},
+dedup:async()=>{const keep=new Set(await dedupe(cur.imgs.map(i=>i.b))),n=cur.imgs.length;cur.imgs=cur.imgs.filter(i=>keep.has(i.b));await save(cur);toast('انحذف '+(n-cur.imgs.length)+' صورة مكررة');render(1)},
+saveset:()=>{localStorage.dk=$('#sk').value.trim();localStorage.du=$('#su').value.trim()||'https://api.deepseek.com';localStorage.dm=$('#sm').value.trim()||'deepseek-chat';toast('تم الحفظ')}};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(t)A[t.dataset.a](t.dataset.p)});
+document.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k&&cur)cur.info[k]=ev.target.value});
+document.addEventListener('change',ev=>{if(ev.target.dataset.k&&cur)save(cur)});
+$('#f').onchange=ev=>{add([...ev.target.files]);ev.target.value=''};
+$('#fi').onchange=async ev=>{
+for(const f of ev.target.files)cur.imgs.push({b:new Blob([await f.arrayBuffer()],{type:f.type}),id:uid(),on:true});
+ev.target.value='';await save(cur);render(1)};
+
+/* backup */
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function pack(){
+const out=[];
+for(const d of S)out.push({...d,imgs:await Promise.all(d.imgs.map(async i=>({id:i.id,seen:i.seen,lv:i.lv,on:i.on,b:await b2d(i.b)})))});
+return new Blob([JSON.stringify({v:1,d:out})],{type:'application/json'})}
+$('#fim').onchange=async ev=>{
+const f=ev.target.files[0];ev.target.value='';if(!f)return;
+try{
+const j=JSON.parse(await f.text());let n=0;
+for(const x of j.d){
+x.imgs=await Promise.all(x.imgs.map(async i=>({id:i.id||uid(),seen:i.seen,lv:i.lv,on:i.on,b:await fetch(i.b).then(r=>r.blob())})));
+await save(x);const k=S.findIndex(s=>s.id===x.id);k<0?S.push(x):S[k]=x;n++}
+toast('تم استيراد '+n+' مرض');render(1)
+}catch(x){console.error(x);toast('الملف غير صالح')}};
+addEventListener('keydown',ev=>ev.key==='Escape'&&A.unzoom());
+
+/* init */
+(async()=>{
+document.documentElement.dataset.theme=localStorage.th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+document.querySelectorAll('.nv').forEach(b=>b.firstChild.innerHTML=I[b.dataset.p]);
+$('#mb').innerHTML=I.menu;$('#th').innerHTML=I.moon;
+navigator.storage?.persist?.();db=await idb();S=await tx('readonly',s=>s.getAll())||[];S.forEach(d=>d.imgs.forEach(i=>i.id=i.id||uid()));render()})();
+</script>
+</body>
+</html>
